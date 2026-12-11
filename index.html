@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d0911">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+
+<title>Vértigo — microdramas</title>
+<meta name="claude:search" content="App de microdramas verticales en español con series cortas de uno o dos minutos por episodio, inspiradas en los tropos más populares: renacer y venganza, millonario oculto, matrimonio por contrato con un mafioso, búsqueda familiar, terror psicológico y hombres lobo. Los primeros episodios son gratis y el resto se desbloquea con monedas, anuncios, pase VIP o compra de la serie. Portada con destacados, top 10, feed vertical tipo TikTok, recompensas diarias, mi lista y estudio de creación con prompts para vídeo IA. Estilo oscuro de app de streaming como ReelShort o DramaBox.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: noche, telenovela, adictivo pero honesto
+   IDEA: la app de series que no puedes soltar, cada episodio acaba en un giro
+   PICTURE: portadas ilustradas, reproductor cinematográfico con zoom lento y subtítulos
+   COLOUR/TYPE: ciruela casi negra, coral intenso, oro de monedas; Anton + Figtree
+   LAYOUT: columna de móvil, cabecera, carruseles, pestañas abajo, hojas que suben */
+:root{color-scheme:dark;--bg:#0d0911;--bg2:#17111d;--card:#211829;--line:#33263d;--ink:#f6eef7;--mut:#b4a3bb;--acc:#ff3d6e;--gold:#ffc53d;--ok:#4ade80}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at top,#2a1530,#07050a 70%);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.05;margin:0}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:relative;max-width:460px;height:100dvh;margin:0 auto;background:var(--bg);display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;box-shadow:0 0 80px #000}
+.top{display:flex;align-items:center;gap:8px;padding:10px 14px;z-index:5}
+.logo{font-family:Anton,sans-serif;font-size:26px;letter-spacing:.02em;margin-right:auto}
+.logo b{color:var(--acc);font-weight:400}
+.pill{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-weight:800;min-height:40px}
+.pill .vip{background:var(--gold);color:#2a1a00;border-radius:6px;padding:0 6px;font-size:12px}
+.icb{width:42px;height:42px;display:grid;place-items:center;border-radius:12px}
+.icb svg{width:22px;height:22px}
+.coin{width:18px;height:18px;flex:none}
+#view{overflow-y:auto;overflow-x:hidden;position:relative}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:#0a070d;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{display:grid;justify-items:center;gap:2px;padding:8px 0 10px;font-size:12px;color:var(--mut);min-height:56px}
+.tabs button svg{width:24px;height:24px}
+.tabs button[aria-current=true]{color:var(--ink)}
+.tabs button[aria-current=true] svg{color:var(--acc)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:14px;font-weight:800;background:var(--acc);color:#fff;white-space:nowrap}
+.btn svg{width:20px;height:20px;flex:none}
+.btn.sec{background:var(--card);border:1px solid var(--line)}
+.btn.gold{background:var(--gold);color:#2a1a00}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.full{width:100%}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:20px 16px 10px}
+.sec-h h2{font-size:23px}
+.muted{color:var(--mut);font-size:14px}
+.tiny{font-size:13px;color:var(--mut)}
+.tag{display:inline-block;font-size:12px;font-weight:800;background:#ffffff22;backdrop-filter:blur(6px);border-radius:6px;padding:2px 8px;margin:0 6px 4px 0}
+.tag.ai{background:#ffffff14;border:1px solid #ffffff40}
+.tag.hot{background:var(--acc)}
+</style>
+<div id="app">
+  <header class="top">
+    <div class="logo">VÉR<b>TIGO</b></div>
+    <button class="icb" data-nav="disc" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+    <button class="pill" id="wallet" aria-label="Abrir tienda de monedas"></button>
+  </header>
+  <main id="view" aria-live="polite"></main>
+  <nav class="tabs" id="tabs">
+    <button data-t="shorts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>Shorts</button>
+    <button data-t="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor"/></svg>Inicio</button>
+    <button data-t="rew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18M12 9c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/></svg>Premios</button>
+    <button data-t="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Mis series</button>
+    <button data-t="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Perfil</button>
+  </nav>
+
+<style>
+.hero{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 16px;scrollbar-width:none}
+.hcard{position:relative;flex:0 0 100%;aspect-ratio:4/5;border-radius:22px;overflow:hidden;scroll-snap-align:center;text-align:left}
+.hcard>svg{position:absolute;inset:0;width:100%;height:100%}
+.hcard .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,#0d0911f2 92%)}
+.hcard .info{position:absolute;left:18px;right:18px;bottom:18px}
+.hcard h2{font-size:clamp(30px,9vw,40px);margin:6px 0;text-shadow:0 2px 20px #000}
+.hcard p{margin:0 0 12px;font-size:15px}
+.dots{display:flex;justify-content:center;gap:6px;padding:10px}
+.dots i{width:6px;height:6px;border-radius:9px;background:var(--line)}
+.dots i.on{width:18px;background:var(--acc)}
+.top10{display:flex;gap:4px;overflow-x:auto;padding:0 16px 4px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.t10{flex:0 0 46%;display:flex;align-items:flex-end;scroll-snap-align:start;text-align:left}
+.t10 .num{font-family:Anton,sans-serif;font-size:92px;line-height:.8;color:transparent;-webkit-text-stroke:2px var(--mut);margin-right:-14px;z-index:1}
+.t10 .poster{flex:1}
+.row{display:flex;gap:12px;overflow-x:auto;padding:0 16px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.row .tile{flex:0 0 36%;scroll-snap-align:start}
+.tile{text-align:left;display:grid;gap:6px;align-content:start}
+.poster{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--card)}
+.poster svg{position:absolute;inset:0;width:100%;height:100%}
+.poster span{position:absolute;left:6px;bottom:6px;font-size:11px;font-weight:800;background:#000a;border-radius:6px;padding:1px 6px}
+.poster em{position:absolute;right:6px;top:6px;font-style:normal;font-size:11px;font-weight:800;background:var(--acc);border-radius:6px;padding:1px 6px}
+.tile b{font-size:14px;line-height:1.2}
+.prog{height:4px;background:#ffffff22;border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:4px 16px 24px}
+.empty{padding:16px;color:var(--mut)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 10px;scrollbar-width:none}
+.chip{flex:none;padding:8px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:14px;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.search{margin:6px 16px 8px;display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 12px;align-items:center}
+.search input{flex:1;background:none;border:0;min-height:46px;font-size:16px;outline:none}
+.foot{padding:24px 16px 30px;text-align:center}
+</style>
+
+<style>
+.tabs{margin:0 10px 8px;border:1px solid var(--line);border-radius:24px;background:#151018ee;padding:6px}
+.tabs button{border-radius:18px;min-height:54px;padding:6px 0}
+.tabs button[aria-current=true]{background:var(--card)}
+.tabs button[data-t=rew] svg{color:var(--gold)}
+.vipstrip{padding:0 16px 6px}
+.vipchip{border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:8px 14px;font-weight:800;font-size:14px;min-height:40px;width:100%;background:linear-gradient(90deg,#ffc53d18,#ff3d6e18)}
+.chips.stick{position:sticky;top:0;z-index:3;background:var(--bg)}
+.chip[aria-pressed=true]{background:#ffc53d26;color:var(--gold);border-color:#ffc53d66}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;padding:4px 16px 8px}
+.ptile{text-align:left;display:grid;gap:3px;align-content:start}
+.ptile b{font-size:14px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ptile small{color:var(--mut);font-size:12px}
+.poster span{background:none;text-shadow:0 1px 4px #000;right:6px;left:auto}
+.contbar{position:sticky;bottom:8px;margin:0 12px;display:flex;align-items:center;gap:10px;background:#211829f2;backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:8px;z-index:4}
+.contbar .mini{width:46px;height:60px;border-radius:10px;overflow:hidden;position:relative;flex:none}
+.mini svg{position:absolute;inset:0;width:100%;height:100%}
+.contbar .ct{flex:1;line-height:1.25}.contbar b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+small .acc,.acc{color:var(--gold)}
+.cplay{width:46px;height:46px;border-radius:50%;background:var(--gold);color:#2a1a00;display:grid;place-items:center}.cplay svg{width:20px;height:20px}
+.cx{width:36px;height:44px;font-size:22px;color:var(--mut)}
+.seg{display:flex;gap:4px;margin:8px 16px 12px;background:var(--card);border-radius:99px;padding:4px}
+.seg button{flex:1;min-height:42px;border-radius:99px;font-weight:700;color:var(--mut)}
+.seg button[aria-pressed=true]{background:#ffffff18;color:var(--ink)}
+.vipban{display:flex;justify-content:space-between;align-items:center;margin:0 16px 14px;width:calc(100% - 32px);min-height:56px;padding:0 18px;border-radius:18px;background:linear-gradient(90deg,#ffc53d22,#ffc53d55);color:var(--gold);font-weight:800;text-align:left}
+.lrow{display:flex;align-items:center;gap:12px;padding:8px 16px}
+.lrow .mini{width:72px;height:96px;border-radius:12px;overflow:hidden;position:relative;flex:none}
+.lrow .mini i{position:absolute;left:6px;bottom:5px;height:3px;background:#fff;border-radius:3px}
+.lrow .lt{flex:1}.lrow b{display:block;font-size:16px;line-height:1.25}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px}
+.bonh{display:flex;justify-content:space-between;align-items:center;padding:6px 18px 14px}
+.bonh small{color:var(--mut)}.bn{display:flex;align-items:center;gap:6px}.bn b{font-size:30px;color:var(--gold)}.bn .coin{width:24px;height:24px}
+.ckg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.ckd{display:grid;justify-items:center;gap:2px;padding:10px 0;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}
+.ckd small{color:var(--mut);font-size:12px}.ckd b{font-size:17px}.ckd .coin{width:24px;height:24px}
+.ckd.wide{grid-column:span 2}.ckd.wide b{color:var(--gold)}
+.ckd.done{background:linear-gradient(160deg,#ffc53d,#fff2c7);color:#2a1a00;border-color:var(--gold)}.ckd.done small{color:#5a3d00}
+.ckd.next{border-color:var(--acc)}
+.miles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.mile{display:grid;justify-items:center;gap:6px;color:var(--mut)}
+.mile span{display:flex;align-items:center;gap:3px;background:var(--bg2);border-radius:99px;padding:4px 8px;font-weight:800;color:var(--ink);font-size:14px}
+.mile i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.mile.ok i{background:var(--gold)}.mile.ok:not(.cl) span{background:var(--gold);color:#2a1a00}.mile.cl span{opacity:.5}
+.mile small{font-size:13px}
+.adg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 16px 14px}
+.adc{display:grid;gap:8px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;min-height:110px;align-content:space-between}
+.adc b{font-size:15px;line-height:1.25}.adc span{color:var(--mut);font-size:13px}
+.adc em{font-style:normal;display:flex;align-items:center;gap:4px;font-weight:800;justify-self:end;background:var(--bg2);border-radius:99px;padding:4px 10px}
+.adc[disabled]{opacity:.5}
+.phead{display:flex;align-items:center;gap:14px;padding:10px 18px 16px}
+.av{width:64px;height:64px;border-radius:50%;background:var(--card);border:2px solid var(--gold);display:grid;place-items:center;font-family:Anton,sans-serif;font-size:28px;color:var(--gold)}
+.phead b{display:block;font-size:22px}.phead small{color:var(--mut)}
+.pcard{display:grid;grid-template-columns:1fr auto;gap:10px;margin:0 16px 14px;width:calc(100% - 32px);text-align:left;background:linear-gradient(135deg,#2b2033,#3a2a12);border:1px solid #ffc53d55;border-radius:20px;padding:16px}
+.pcard b{color:var(--gold);font-size:20px}.pcard small{display:block;color:var(--mut)}
+.pben{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#00000040;border-radius:14px;padding:12px;font-size:13px}
+.pben span::before{content:"✓ ";color:var(--gold)}
+.wcard{margin:0 16px 14px;background:linear-gradient(135deg,var(--card),#3a2a12);border:1px solid var(--line);border-radius:20px;padding:16px}
+.wct b{display:flex;align-items:center;gap:6px;font-size:18px}
+.wrow{display:flex;align-items:center;gap:16px;margin-top:10px}.wrow>div{flex:1}.wrow .g{display:block;color:var(--gold);font-size:26px}.wrow small{color:var(--mut)}
+.menu{margin:0 16px 20px;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:0 16px;border-top:1px solid var(--line);text-align:left;font-size:16px}
+.menu button:first-child{border-top:0}.menu button span:first-child{flex:1}
+.chipy{font-style:normal;background:var(--gold);color:#2a1a00;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:800}
+.vben{display:grid;gap:10px;margin:14px 0}
+.vben>div{display:flex;gap:12px;align-items:center}.vben b{display:block}.vben small{color:var(--mut)}
+.ck{width:30px;height:30px;border-radius:50%;background:#ffc53d26;color:var(--gold);display:grid;place-items:center;font-weight:800;flex:none}
+.plan{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-top:10px;min-height:72px}
+.plan b{display:block;font-size:17px;color:var(--gold)}.plan small{color:var(--mut)}.plan .pp{font-size:22px;font-weight:800;white-space:nowrap}
+.plan.hot{background:linear-gradient(135deg,#3a1630,#3a2a12);border-color:var(--gold)}
+.pop{text-align:center}.pop h3{font-family:Figtree!important;font-weight:800;font-size:24px!important;margin:4px 0 8px}
+.gift{position:absolute;right:8px;top:70px;z-index:6;display:grid;justify-items:center;gap:2px}
+.gift svg{width:52px;height:52px;filter:drop-shadow(0 4px 10px #000)}
+.gift span{background:#000a;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:800;white-space:nowrap}
+.gift.ready span{background:var(--gold);color:#2a1a00}.gift.ready svg{animation:breathe 1s infinite}
+.epbar{padding:0}.epbar button{min-height:44px;padding:0 12px;font-size:14px;font-weight:800}.epbar .va{color:var(--gold)}
+
+.feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory}
+.slide{position:relative;height:100%;scroll-snap-align:start;overflow:hidden}
+.slide>svg{position:absolute;inset:0;width:100%;height:100%;animation:kb 24s ease-in-out infinite alternate}
+@keyframes kb{to{transform:scale(1.14) translateY(-3%)}}
+.slide .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,#0d0911f0 85%)}
+.slide .info{position:absolute;left:16px;right:74px;bottom:20px}
+.slide h2{font-size:clamp(32px,9.5vw,44px);margin:8px 0;text-shadow:0 2px 20px #000}
+.slide p{margin:0 0 6px;max-width:34ch}
+.slide .quote{font-style:italic;color:#fff;opacity:.85;margin-bottom:14px;font-size:15px}
+.side{position:absolute;right:10px;bottom:28px;display:grid;gap:16px;justify-items:center}
+.side button{display:grid;justify-items:center;font-size:12px;font-weight:600;min-width:48px}
+.side svg{width:30px;height:30px;filter:drop-shadow(0 2px 6px #000)}
+.liked svg{color:var(--acc);fill:var(--acc)}
+.slide .tap{z-index:1}
+.slide .side{bottom:120px}
+.side,.finfo,.fcta{z-index:2}
+.fscene{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:800;background:#0008;border-radius:99px;padding:4px 12px;white-space:nowrap;max-width:80%;overflow:hidden;text-overflow:ellipsis}
+.fwho{position:absolute;left:50%;top:9%;transform:translateX(-50%);display:grid;justify-items:center;gap:6px}
+.fwho svg{width:120px;height:136px;filter:drop-shadow(0 0 36px var(--glow));animation:breathe 3.5s ease-in-out infinite}
+.fwho b{font-size:16px;text-shadow:0 2px 8px #000}
+.fsub{position:absolute;left:0;right:0;top:42%}
+.fsub .sub{position:static;padding:0 64px 0 16px}
+.finfo{position:absolute;left:14px;right:70px;bottom:14px}
+.finfo b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:26px;line-height:1.05;margin:4px 0}
+.finfo p{margin:0 0 10px;font-size:14px;opacity:.9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.epbar{display:flex;justify-content:space-between;align-items:center;gap:8px;width:calc(100% + 56px);background:#ffffff1f;backdrop-filter:blur(8px);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;min-height:44px}
+.epbar span:first-child{display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.epbar svg{width:18px;height:18px;flex:none}
+.fprog{height:3px;background:#ffffff30;border-radius:3px;margin-top:8px;width:calc(100% + 56px)}.fprog i{display:block;height:100%;width:0;background:#fff;transition:width .3s}
+.fcta{position:absolute;left:0;right:0;top:40%;display:grid;justify-items:center;gap:8px;text-align:center}
+</style>
+
+<style>
+.card{margin:0 16px 14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0}
+.day{border-radius:10px;padding:8px 0;text-align:center;background:var(--bg2);border:1px solid var(--line);font-size:12px}
+.day b{display:block;font-size:15px;color:var(--gold)}
+.day.done{background:#ffc53d22;border-color:var(--gold)}
+.day.next{border-color:var(--acc)}
+.task{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.task:first-of-type{border-top:0}
+.task div{flex:1;display:grid}
+.task .btn{min-height:40px;padding:0 14px;font-size:14px}
+.big{font-family:Anton,sans-serif;font-size:44px;line-height:1}
+.kv{display:flex;gap:12px;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.kv:first-child{border-top:0}
+.hist{max-height:220px;overflow:auto}
+label{display:grid;gap:6px;font-weight:600;font-size:14px;margin-bottom:12px}
+input[type=text],input[type=number],textarea,select{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;width:100%}
+textarea{min-height:150px;resize:vertical;line-height:1.45}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+</style>
+
+<style>
+#player{position:absolute;inset:0;z-index:20;background:#000;display:grid;grid-template-rows:auto 1fr auto}
+.pbar{display:flex;align-items:center;gap:6px;padding:10px 10px;z-index:3;background:linear-gradient(#000c,transparent)}
+.pbar .t{flex:1;line-height:1.2}
+.pbar .t b{display:block;font-size:15px}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:12px}
+.ib svg{width:24px;height:24px}
+.ib[disabled]{opacity:.35}
+.stage{position:relative;overflow:hidden}
+.stage>svg.bgart{position:absolute;inset:0;width:100%;height:100%;opacity:.6;animation:kb 18s ease-in-out infinite alternate}
+.stage .veil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,transparent 20%,#000d 85%)}
+.stage.climax>svg.bgart{animation:shake .5s,kb 18s ease-in-out infinite alternate;opacity:.85}
+.stage.climax .veil{background:radial-gradient(ellipse at 50% 40%,#ff3d6e33,#000e 80%)}
+@keyframes shake{20%{transform:translate(-6px,3px) scale(1.05)}40%{transform:translate(5px,-4px) scale(1.06)}60%{transform:translate(-3px,2px) scale(1.05)}}
+.scene{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:800;letter-spacing:.04em;background:#0008;border-radius:99px;padding:4px 12px;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+.who{position:absolute;left:50%;top:15%;transform:translateX(-50%);display:grid;justify-items:center;gap:8px;transition:opacity .35s}
+.who svg{width:150px;height:170px;filter:drop-shadow(0 0 40px var(--glow));animation:breathe 3.5s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.03) translateY(-2px)}}
+.who b{font-size:18px;text-shadow:0 2px 8px #000;letter-spacing:.03em}
+.sub{position:absolute;left:14px;right:14px;bottom:22px;text-align:center;animation:pop .35s ease-out}
+.sub span{display:inline;background:#000c;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:4px 10px;border-radius:8px;font-size:20px;line-height:1.7;font-weight:600}
+.sub.nar span{background:none;font-style:italic;font-weight:400;text-shadow:0 2px 10px #000,0 0 2px #000;font-size:19px}
+.sub small{display:block;font-weight:800;font-size:13px;letter-spacing:.06em;margin-bottom:4px}
+@keyframes pop{from{transform:translateY(12px);opacity:0}}
+.recap{position:absolute;inset:0;display:grid;align-content:center;gap:12px;padding:28px;background:#000d;animation:pop .3s;text-align:left}
+.recap small{color:var(--acc);font-weight:800;letter-spacing:.08em}
+.recap p{margin:0;font-size:17px;border-left:3px solid var(--acc);padding-left:12px}
+.recap .tiny{margin-top:10px}
+.segs{display:flex;gap:3px;padding:0 12px}
+.segs i{flex:1;height:3px;border-radius:3px;background:#ffffff30}
+.segs i.on{background:#fff}
+.pctl{display:flex;justify-content:space-around;align-items:center;padding:10px 4px 14px;background:linear-gradient(transparent,#000)}
+.pctl .play{width:60px;height:60px;border-radius:50%;background:var(--acc);display:grid;place-items:center}
+.pctl .play svg{width:28px;height:28px}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.endc{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;padding:24px;background:#000d;animation:pop .3s}
+.endc h3{font-size:30px}
+.endc .teaser{font-style:italic;color:#fff;opacity:.9;max-width:30ch;margin:0 auto}
+.tap{position:absolute;inset:0}
+</style>
+  <section id="player" class="hide" aria-label="Reproductor"></section>
+
+<style>
+#sheetWrap{position:absolute;inset:0;z-index:40;background:#000a;display:flex;align-items:flex-end}
+#sheet{width:100%;max-height:88%;overflow:auto;background:var(--bg2);border-radius:24px 24px 0 0;padding:10px 18px 24px;animation:up .25s ease-out;border-top:1px solid var(--line)}
+@keyframes up{from{transform:translateY(40%)}}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+#sheet h3{font-size:26px;margin-bottom:4px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-top:10px;min-height:64px}
+.opt div{flex:1;display:grid}
+.opt .price{font-weight:800;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.opt.hot{border-color:var(--acc);background:linear-gradient(135deg,#ff3d6e22,var(--card))}
+.opt[disabled]{opacity:.45}
+.packs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.pack{display:grid;gap:4px;justify-items:center;padding:16px 8px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.pack .n{font-family:Anton,sans-serif;font-size:28px;color:var(--gold)}
+.pack .plus{font-size:12px;color:var(--ok);font-weight:800}
+.pack .eur{font-weight:800;background:var(--acc);border-radius:10px;padding:4px 12px;margin-top:4px}
+.demo{margin-top:14px;font-size:12px;color:var(--mut);text-align:center}
+.ad{display:grid;place-items:center;gap:12px;padding:30px 10px;text-align:center}
+.ad .ring{width:90px;height:90px;border-radius:50%;border:6px solid var(--line);border-top-color:var(--gold);display:grid;place-items:center;font-family:Anton,sans-serif;font-size:36px;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ad .ring span{animation:spin 1s linear infinite reverse}
+.eplist{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.epb{aspect-ratio:1;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:800;position:relative;display:grid;place-items:center}
+.epb.cur{border-color:var(--acc);color:var(--acc)}
+.epb.seen{background:#ffffff10}
+.epb small{position:absolute;bottom:3px;font-size:10px;font-weight:600;color:var(--mut)}
+.cast{display:flex;gap:10px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
+.cast div{flex:none;display:grid;justify-items:center;font-size:12px;width:62px;text-align:center}
+.cast svg{width:54px;height:62px}
+pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;max-height:320px;overflow:auto}
+#toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:800;padding:10px 16px;border-radius:12px;z-index:60;max-width:90%;text-align:center;font-size:14px;pointer-events:none}
+</style>
+  <div id="sheetWrap" class="hide"><div id="sheet" role="dialog" aria-modal="true"></div></div>
+  <div id="toast" class="hide"></div>
+</div>
+
+<script>
+{
+const SERIES=[
+{id:'renaci',t:'Renací para vengarme',g:'Venganza',art:'stairs',c:['#e11d48','#1a0510'],free:4,mus:55,trend:'Renacer + venganza',
+ style:'dark romantic thriller, Madrid upper class, red and black palette, soft film grain',
+ hook:'La empujaron por la escalera el día de su boda. Despertó tres años antes… y esta vez sabe quién la mató.',
+ ch:{'Valeria':['#fda4af','woman, 27, long straight black hair, green eyes, red dress'],'Bruno':['#93c5fd','man, 30, navy suit, charming cold smile'],'Carla':['#fcd34d','woman, 24, blonde wavy hair, white dress, Valeria\'s younger sister'],'Adrián':['#86efac','man, 32, short beard, black suit, serious eyes']},
+ eps:[
+ {t:'La caída',s:'Escalera del cortijo, día de la boda',l:[['','El día de su boda, Valeria subió a buscar a su marido.'],['Bruno','Lo siento, Valeria. La herencia de tu padre la necesitamos nosotros.'],['Carla','Adiós, hermanita.'],['','La empujaron. Lo último que vio fue a su hermana besando a su marido.'],['','Y entonces… abrió los ojos. En su cama. Tres años antes.']]},
+ {t:'Tres años antes',s:'Dormitorio de Valeria',l:[['Valeria','El móvil dice 2023. El día que conocí a Bruno.'],['Carla','¡Vale! ¿Lista para la fiesta? Hoy vas a conocer a alguien especial.'],['Valeria','Fuiste tú quien me lo presentó. Siempre fuiste tú.'],['Valeria','Claro que estoy lista, Carla. No me lo perdería por nada.']]},
+ {t:'La fiesta',s:'Terraza en Madrid, de noche',l:[['Bruno','Hola, soy Bruno. Tu hermana me ha hablado muchísimo de ti.'],['Valeria','Qué raro. A mí nunca me ha hablado de ti.'],['','Valeria le dio la espalda y fue directa al hombre que, en su otra vida, intentó advertirla.'],['Adrián','¿Nos conocemos?'],['Valeria','Todavía no. Pero vas a ayudarme a arruinar a alguien.']]},
+ {t:'El trato',s:'Despacho de Adrián',l:[['Adrián','¿Por qué iba a ayudarte contra Bruno Salas?'],['Valeria','Porque dentro de un año te robará tu empresa. Y yo sé cómo.'],['Adrián','Eso es imposible de saber.'],['Valeria','El 14 de marzo firmará con tus inversores a tus espaldas. Apúntalo.'],['','Adrián lo apuntó. Y el 14 de marzo ocurrió exactamente así.']]},
+ {t:'Todo se repite',s:'Sala de juntas, 14 de marzo',l:[['Adrián','¿Quién eres en realidad, Valeria?'],['Valeria','Alguien que ya murió una vez por confiar en la gente equivocada.'],['Adrián','Entonces cásate conmigo.'],['Valeria','¿Qué?'],['Adrián','Un contrato. Si eres mi esposa, Bruno no podrá tocar tu herencia.']]},
+ {t:'Contrato',s:'Notaría',l:[['','Valeria firmó. Esta vez, el anillo no lo elegía Bruno.'],['Carla','¿Te has casado con Adrián Vidal? ¿Estás loca?'],['Valeria','Loca estuve antes. Ahora solo estoy despierta.'],['Bruno','Esto no se queda así, Valeria.'],['','Bruno sonrió. Y Valeria reconoció esa sonrisa: la de la escalera.']]},
+ {t:'La escalera, otra vez',s:'Casa de los padres, cena familiar',l:[['','Carla insistió en que Valeria subiera a por el vino.'],['Valeria','La misma escalera. La misma hora.'],['','Bruno esperaba arriba, en la oscuridad.'],['Adrián','Yo no lo haría, Bruno.'],['','Adrián había subido por la otra escalera. Y estaba grabando.']]},
+ {t:'Grabado',s:'Rellano de la casa',l:[['Bruno','Solo quería hablar con ella.'],['Adrián','Con guantes y sin luz. Qué conversación más rara.'],['Carla','¡Bruno! ¿Qué haces aquí arriba?'],['Valeria','Lo mismo que hizo en mi boda, Carla. Lo que hicisteis los dos.'],['','Carla palideció. Ella no sabía nada de ninguna boda… todavía.']]},
+ {t:'Hermanas',s:'Jardín, de madrugada',l:[['Carla','¿De qué boda hablas? ¿Por qué me miras como si me odiaras?'],['Valeria','Porque en otra vida me empujaste.'],['Carla','Bruno me dijo que si te pasaba algo, la herencia sería para mí. Nunca pensé que…'],['Valeria','Pues piénsalo ahora. Y elige bando.'],['Carla','Elijo el tuyo. Y sé dónde guarda Bruno los documentos.']]},
+ {t:'Justicia',s:'Juzgado de Madrid',l:[['','Con el vídeo y los papeles de Carla, Bruno fue detenido por intento de asesinato y fraude.'],['Bruno','Esto no ha terminado.'],['Adrián','Para ti, sí.'],['Valeria','El contrato acaba hoy, Adrián. Eres libre.'],['Adrián','¿Y si no quiero ser libre?'],['','Valeria sonrió. Por primera vez en dos vidas, sin miedo. Fin de la temporada.']]}
+ ]},
+{id:'capo',t:'La esposa del capo',g:'Mafia',art:'sea',c:['#f43f5e','#050b1a'],free:4,mus:49,trend:'Matrimonio por contrato',
+ style:'glamorous mafia romance, Costa del Sol at night, villas and yachts, deep blue and gold',
+ hook:'Para salvar a su padre de una deuda, Daniela firma un matrimonio de un año con el hombre más peligroso de la Costa del Sol.',
+ ch:{'Daniela':['#fda4af','woman, 24, art student, chestnut hair in a bun, simple dress'],'Enzo':['#a5b4fc','man, 33, black suit, scar on eyebrow, grey eyes'],'Tomás':['#fde68a','man, 55, wrinkled shirt, gambler, Daniela\'s father'],'Lía':['#f0abfc','woman, 30, silver dress, dangerous elegance'],'Gino':['#fdba74','man, 40, bulky, sunglasses, bodyguard']},
+ eps:[
+ {t:'La deuda',s:'Casino privado, Marbella',l:[['Tomás','Dani, debo dos millones. Si no pago esta noche, me matan.'],['Gino','El señor Moretti quiere verla. A usted, no a su padre.'],['Enzo','Tu padre no puede pagar. Tú sí.'],['Daniela','No tengo dinero.'],['Enzo','No quiero dinero. Quiero una esposa. Un año. Firma.']]},
+ {t:'Un año',s:'Despacho de Enzo',l:[['Daniela','¿Por qué yo?'],['Enzo','Porque necesito una esposa que no sepa nada de mi mundo.'],['Daniela','¿Y qué gano yo, aparte de que no maten a mi padre?'],['Enzo','Tu deuda pagada. Y una regla: nunca entres en el sótano.'],['','Daniela firmó. Esa misma noche oyó un golpe en el sótano.']]},
+ {t:'El sótano',s:'Villa Moretti, 2:00',l:[['','La puerta del sótano estaba entreabierta.'],['Daniela','¿Hola?'],['','Dentro no había armas. Había cuadros. Decenas de cuadros robados de museos.'],['Enzo','Te dije una sola regla.'],['Daniela','¿Eres un ladrón de arte?']]},
+ {t:'Arte',s:'Sótano de la villa',l:[['Enzo','Soy alguien que devuelve lo que otros roban. Esos cuadros vuelven a sus museos.'],['Daniela','¿Y el casino? ¿Las amenazas?'],['Enzo','Una tapadera. Mi padre era el capo. Yo solo heredé sus enemigos.'],['Daniela','Entonces, ¿para qué quieres una esposa?'],['Enzo','Porque una esposa no puede declarar contra su marido. Y alguien quiere que lo hagas.']]},
+ {t:'Lía',s:'Fiesta en un yate',l:[['Lía','Así que tú eres la nueva señora Moretti. Qué poquita cosa.'],['Daniela','Y tú debes de ser el motivo por el que Enzo no sonríe.'],['Lía','Disfruta del año, querida. Yo me quedé tres.'],['','Lía le deslizó un sobre en el bolso. Dentro, una foto: su padre, con un hombre que no era Enzo.']]},
+ {t:'La foto',s:'Camarote del yate',l:[['Daniela','Papá, ¿quién es este hombre?'],['Tomás','No deberías tener eso.'],['Daniela','¿La deuda era real?'],['Tomás','No… Me pagaron por traerte hasta Enzo. Para que estuvieras dentro de su casa.'],['','Desde la cubierta, alguien gritó: ¡fuego en la sala de máquinas!']]},
+ {t:'Fuego en el mar',s:'Cubierta del yate',l:[['Enzo','¡Daniela! ¡Agárrate a mí!'],['','Saltaron al agua segundos antes de la explosión.'],['Daniela','Mi padre… mi padre me vendió.'],['Enzo','Lo sé. Lo supe desde el primer día.'],['Daniela','¿Y aun así te casaste conmigo?']]},
+ {t:'Por qué',s:'Playa, al amanecer',l:[['Enzo','Si no me casaba contigo, te habrían usado de otra forma. Y quizá no habrías vuelto.'],['Daniela','Me protegías.'],['Enzo','Te protegía. Y luego empecé a esperarte cada noche para cenar.'],['Gino','Jefe. Ya sabemos quién está detrás. Es Lía. Trabaja con el hombre de la foto.']]},
+ {t:'La subasta',s:'Subasta de arte, Málaga',l:[['','Lía iba a vender el último cuadro robado del sótano.'],['Lía','Doscientos millones. ¿Alguien da más?'],['Daniela','Yo doy una orden de detención. ¿Vale?'],['','Detrás de ella entraron veinte agentes. Y Enzo, con el certificado de devolución del museo.']]},
+ {t:'Renovar',s:'Terraza de la villa',l:[['Enzo','Ha pasado un año. El contrato termina hoy.'],['Daniela','Lo sé. He traído un bolígrafo.'],['Enzo','¿Para firmar el divorcio?'],['Daniela','Para firmar otro año. Y otro. Sin cláusulas.'],['','Mientras se besaban, en un barco lejano, alguien levantaba unos prismáticos. Fin de la temporada.']]}
+ ]},
+{id:'repartidor',t:'El repartidor es el heredero',g:'Millonario',art:'city',c:['#22d3ee','#06202a'],free:4,mus:65,trend:'Identidad secreta',
+ style:'modern Valencia, corporate towers, neon cyan night, cinematic',
+ hook:'Lo humillaron por llegar con la mochila de reparto a la pedida de su novia. No sabían que el dueño de todo aquello era él.',
+ ch:{'Leo':['#67e8f9','man, 26, delivery rider, yellow jacket, helmet in hand, calm eyes'],'Irene':['#f9a8d4','woman, 25, elegant dress, ambitious'],'Marcos':['#fca5a5','man, 28, expensive suit, arrogant'],'Elena':['#c4b5fd','woman, 40, lawyer, glasses, grey suit'],'Ernesto':['#fde68a','man, 75, old patriarch, cane, classic suit']},
+ eps:[
+ {t:'La pedida',s:'Restaurante de lujo, Valencia',l:[['','Leo llegó a la pedida de mano de su novia con la mochila de reparto todavía a la espalda.'],['Marcos','¿Has pedido comida, Irene? Ah, no. Es tu novio.'],['Irene','Leo, lo siento. Me caso con Marcos. Él puede darme una vida de verdad.'],['','Todo el restaurante se rio. Leo miraba su móvil: una llamada de un número que no veía hacía diez años.']]},
+ {t:'La llamada',s:'Calle, frente al restaurante',l:[['Elena','Señor Leonardo Castell. Su abuelo se está muriendo. Quiere verle.'],['Leo','Mi abuelo me echó de casa a los dieciséis.'],['Elena','Y lleva diez años buscándole. Usted es el único heredero del Grupo Castell.'],['Leo','¿El dueño del restaurante donde acaban de humillarme?'],['Elena','Del restaurante, del edificio y de la calle entera.']]},
+ {t:'El abuelo',s:'Hospital privado',l:[['Ernesto','Leo… eres igual de testarudo que tu padre.'],['Leo','¿Por qué ahora, abuelo?'],['Ernesto','Porque alguien de mi consejo me está envenenando. Y solo me fío de ti.'],['Elena','Nadie puede saber que ha vuelto. Ni siquiera su familia.']]},
+ {t:'Infiltrado',s:'Sede del Grupo Castell',l:[['','Leo volvió a ponerse la chaqueta amarilla. Esta vez, para repartir dentro de su propia empresa.'],['Marcos','¿Otra vez tú? ¿También repartes aquí?'],['Leo','¿Trabajas en el Grupo Castell?'],['Marcos','Soy el director financiero. Y mi padre es el vicepresidente.'],['','El vicepresidente. El primero de la lista de Elena.']]},
+ {t:'La lista',s:'Archivo del edificio, de noche',l:[['Elena','Los pagos salen de una cuenta a nombre del padre de Marcos.'],['Leo','Entonces Marcos se casa con Irene con dinero robado a mi abuelo.'],['Elena','Y la boda es dentro de dos semanas. En el hotel del grupo.'],['Leo','Perfecto. Que la paguen. Yo pondré el último invitado.']]},
+ {t:'Irene',s:'Cafetería',l:[['Irene','Leo, no quiero que me guardes rencor.'],['Leo','No te guardo nada, Irene. Ni siquiera el sitio.'],['Irene','Marcos me va a regalar un ático. Y tú sigues repartiendo.'],['Leo','Pregúntale de dónde sale el dinero del ático.'],['','Esa noche, Irene encontró en el coche de Marcos un sobre con el logo del hospital.']]},
+ {t:'El sobre',s:'Coche de Marcos',l:[['Irene','¿Qué es esto, Marcos? Pone «dosis» y el nombre de Ernesto Castell.'],['Marcos','Nada que te importe. Dámelo.'],['Irene','Me estás asustando.'],['Marcos','Pues cállate y sonríe en la boda.'],['','Irene, temblando, llamó al único número que se sabía de memoria: el de Leo.']]},
+ {t:'La boda',s:'Hotel del Grupo Castell',l:[['','Trescientos invitados. Champán. Y un repartidor esperando en la puerta.'],['Marcos','¿Quién ha dejado entrar al de la comida?'],['Elena','Él no necesita permiso. Damas y caballeros: el presidente del Grupo Castell.'],['','Leo se quitó la chaqueta amarilla. Debajo llevaba un traje negro.'],['Leo','Primer punto del día: el despido del vicepresidente.']]},
+ {t:'Caída',s:'Salón de bodas',l:[['Marcos','¡Esto es una broma!'],['Leo','La policía no bromea. Ni los análisis de sangre de mi abuelo.'],['Irene','Leo… yo te avisé. ¿Eso cuenta?'],['Leo','Cuenta. Por eso no vas en el mismo coche que él.'],['','Marcos y su padre salieron esposados entre trescientos móviles grabando.']]},
+ {t:'Presidente',s:'Despacho de presidencia',l:[['Ernesto','Sabía que volverías, chaval.'],['Leo','Volví por ti, abuelo. No por el dinero.'],['Elena','Hay una última cosa. Su padre no murió en un accidente.'],['Leo','¿Qué quieres decir?'],['Elena','Que está vivo. Y quiere el grupo para él. Fin de la temporada.']]}
+ ]},
+{id:'hab13',t:'Habitación 13',g:'Suspense',art:'clock',c:['#94a3b8','#05070d'],free:3,mus:41,trend:'Terror psicológico',
+ style:'psychological horror, abandoned 1980s hotel, cold blue light, slow dread, no gore',
+ hook:'Nora se despierta cada noche a las 3:13 en la habitación 13 de un hotel donde nunca se ha alojado. Y cada noche llaman a la puerta.',
+ ch:{'Nora':['#cbd5e1','woman, 29, journalist, short black hair, grey pajamas, dark circles'],'Recepcionista':['#fca5a5','man, 60, old burgundy hotel uniform, frozen smile'],'Samuel':['#86efac','man, 35, doctor, stained white shirt'],'Voz':['#a78bfa','bodiless voice, long shadow in the corridor'],'Abuela':['#fde68a','old woman, 85, white hair, trembling hands']},
+ eps:[
+ {t:'3:13',s:'Hotel Aurora, habitación 13',l:[['','Nora se durmió en su piso de Bilbao. Se despertó en la habitación 13 de un hotel.'],['Nora','¿Dónde estoy? Este no es mi…'],['','El reloj marcaba las 3:13. Alguien llamó a la puerta. Tres golpes.'],['Recepcionista','Su llamada de las 3:13, señorita. Como cada noche.']]},
+ {t:'Como cada noche',s:'Pasillo del hotel',l:[['Nora','Yo nunca he estado aquí.'],['Recepcionista','Lleva aquí desde 1987, señorita Nora.'],['','Nora corrió al ascensor. Los botones solo tenían un número: el 13.'],['','Se despertó gritando en Bilbao. En la mano tenía una llave antigua: Hotel Aurora, 13.']]},
+ {t:'La llave',s:'Hemeroteca de Bilbao',l:[['Nora','Hotel Aurora. Cerrado en 1987 tras un incendio. Trece víctimas.'],['','En la foto del periódico, una de las víctimas tenía su misma cara.'],['Nora','Se llamaba Nora Ibarra. Como mi abuela.'],['','Esa noche, a las 3:13, volvió al hotel. Pero esta vez no estaba sola.']]},
+ {t:'Samuel',s:'Habitación 13',l:[['Samuel','No grites. Yo también me despierto aquí. Desde hace un mes.'],['Nora','¿Quién eres?'],['Samuel','Samuel. Médico en Valencia. Mi abuelo era el bombero que entró aquí en 1987. Y no salió.'],['','Los tres golpes sonaron otra vez. Pero venían de dentro del armario.']]},
+ {t:'El armario',s:'Habitación 13',l:[['','Nora abrió el armario. Dentro había una niña con un camisón quemado.'],['Nora','Hola… ¿cómo te llamas?'],['','La niña señaló la pared. Bajo el papel pintado había nombres escritos con carbón.'],['Samuel','Son las víctimas. Pero falta una.'],['Nora','Falta la número trece. Y es mi nombre, a medio escribir.']]},
+ {t:'El nombre',s:'Habitación 13, 3:20',l:[['Voz','Cuando el nombre esté completo, os quedaréis.'],['Samuel','¿Quién ha dicho eso?'],['','En el pasillo, una sombra larga avanzaba sin hacer ruido.'],['Nora','Samuel, tenemos que despertarnos. ¡Ya!'],['','Nora se despertó. Samuel, no.']]},
+ {t:'Valencia',s:'Hospital de Valencia',l:[['Nora','Busco al doctor Samuel Ferrer.'],['','Samuel estaba en una cama. En coma. Desde hacía tres días.'],['','En su muñeca, marcadas en la piel, había cuatro letras: N, O, R, A.'],['Nora','No es mi nombre lo que escriben. Es el de mi abuela. Y está casi completo.']]},
+ {t:'La abuela',s:'Residencia en Getxo',l:[['Nora','Abuela, ¿estuviste en el Hotel Aurora en 1987?'],['','La anciana dejó caer la taza.'],['Abuela','Yo provoqué aquel incendio. Para escapar de él.'],['Nora','¿De quién?'],['Abuela','Del recepcionista. Él no está muerto. Nunca lo estuvo.']]},
+ {t:'El recepcionista',s:'Hotel Aurora, 3:13',l:[['Recepcionista','Ha tardado mucho en volver, señorita Nora.'],['Nora','Libera a Samuel.'],['Recepcionista','Un nombre por otro. Así funciona el hotel.'],['Nora','Entonces apunta este.'],['','Nora escribió en la pared el nombre del recepcionista.']]},
+ {t:'Check-out',s:'Hotel Aurora, en llamas',l:[['','Las paredes empezaron a arder hacia dentro, como un incendio al revés.'],['Recepcionista','¡No! ¡Ese nombre no!'],['Samuel','Nora… ¿dónde estamos?'],['Nora','Saliendo. Para siempre.'],['','Despertaron a la vez, en dos ciudades. Eran las 3:14. En el buzón de Nora había una llave nueva: habitación 14. Fin de la temporada.']]}
+ ]},
+{id:'albaicin',t:'La heredera del Albaicín',g:'Romance',art:'alhambra',c:['#ff6a88','#3b1248'],free:5,mus:58,trend:'Heredera oculta',
+ style:'warm romantic drama, Granada and the Alhambra at dusk, pink and gold light',
+ hook:'Servía cafés frente a la Alhambra. Un testamento la convierte en dueña del hotel más caro de Granada… y en el objetivo de toda una familia.',
+ ch:{'Lucía':['#ff8fab','woman, 26, waitress, wavy brown hair, black apron'],'Mateo':['#7cc4ff','man, 29, white shirt, rolled sleeves, kind serious eyes'],'Elvira':['#ffd27a','woman, 60, widow in black, pearl necklace, cold stare'],'Álvaro':['#b9a3ff','man, 50, notary, grey suit, briefcase'],'Ramón':['#a7f3d0','old man in a letter, voice-over, warm']},
+ eps:[
+ {t:'El testamento',s:'Cafetería, Plaza Nueva',l:[['','Lucía llevaba seis años sirviendo cafés frente a la Alhambra.'],['Álvaro','¿Lucía Ortega? Soy el notario de la familia Valcárcel.'],['Lucía','¿Los del hotel? Yo no conozco a esa gente.'],['Álvaro','Ellos a usted sí. Don Ramón Valcárcel le ha dejado todo.'],['','Detrás del notario, una mujer de negro la miraba como si quisiera borrarla del mapa.']]},
+ {t:'La mujer de negro',s:'Hotel Valcárcel, vestíbulo',l:[['Elvira','Así que tú eres la camarera.'],['Lucía','Y usted debe de ser la viuda. Lo siento mucho.'],['Elvira','Guárdate la pena. Firma la renuncia y te daré cien mil euros.'],['Lucía','¿Y si no firmo?'],['Elvira','Entonces aprenderás lo caro que es este hotel.']]},
+ {t:'Habitación 214',s:'Suite 214, medianoche',l:[['Mateo','No deberías estar aquí sola.'],['Lucía','¿Quién eres y cómo has entrado?'],['Mateo','Mateo Valcárcel. El hijo al que mi padre no dejó nada.'],['Mateo','Y vengo a avisarte: alguien ha tocado los frenos de tu coche.']]},
+ {t:'Frenos',s:'Garaje del hotel, madrugada',l:[['','El líquido de frenos goteaba sobre el suelo.'],['Lucía','¿Por qué me ayudas? Deberías odiarme.'],['Mateo','Porque mi padre no se equivocaba con la gente. Y quiero saber por qué te eligió a ti.'],['','En el abrigo de Ramón había una foto: Lucía, de bebé, en sus brazos.']]},
+ {t:'La foto',s:'Archivo del hotel',l:[['Lucía','Esta soy yo. Mi madre tiene la misma foto en casa.'],['Elvira','Claro que tu madre lo conocía. Era su amante.'],['','Elvira cerró la puerta del archivo con llave, desde fuera.'],['Elvira','Y tú, querida, eres su hija.']]},
+ {t:'Hermanos',s:'Archivo cerrado',l:[['Mateo','Eso no puede ser verdad.'],['Lucía','Si es verdad… tú y yo somos hermanos.'],['Mateo','Hay una prueba de ADN en la caja fuerte de mi padre.'],['','Un olor a humo empezó a colarse por debajo de la puerta.'],['Lucía','Mateo… el archivo está ardiendo.']]},
+ {t:'Fuego',s:'Patio de servicio',l:[['','Mateo rompió la ventana con un extintor y saltaron al patio.'],['Lucía','Alguien quería quemar los papeles. Y a nosotros con ellos.'],['Mateo','La caja fuerte está en el despacho. Esta noche, cuando todos duerman.']]},
+ {t:'La caja fuerte',s:'Despacho de Ramón, 3:00',l:[['','La combinación era la fecha de nacimiento de Lucía.'],['Lucía','Aquí está la prueba de ADN.'],['','Lucía leyó el resultado dos veces antes de poder hablar.'],['Lucía','No somos hermanos, Mateo. Ramón no era mi padre.']]},
+ {t:'Entonces, ¿quién?',s:'Mirador de San Nicolás',l:[['Mateo','Si no eres su hija, ¿por qué te lo dejó todo?'],['Ramón','Tu padre era mi socio, Julián. Elvira lo arruinó para quedarse con el hotel.'],['Ramón','Todo esto era suyo. Ahora es tuyo.'],['Mateo','Mi madre… destruyó a tu familia.']]},
+ {t:'La junta',s:'Sala de accionistas',l:[['Elvira','Propongo anular el testamento. Ramón no estaba en sus cabales.'],['Lucía','Y yo propongo leer esta carta en voz alta.'],['Álvaro','Además hay un informe de la policía sobre el incendio.'],['Elvira','Mateo, di algo.'],['Mateo','Lo digo: voto con Lucía.']]},
+ {t:'Lo que Mateo calló',s:'Azotea del hotel',l:[['Lucía','Has votado contra tu propia madre.'],['Mateo','He votado por lo que es justo. Y por otra cosa.'],['Lucía','¿Qué cosa?'],['Mateo','Que llevo semanas queriendo hacer esto.'],['','La besó con la Alhambra iluminada detrás. Abajo, alguien hacía una foto.']]},
+ {t:'Dueña',s:'Vestíbulo, un mes después',l:[['','Elvira fue detenida por el incendio. El hotel recuperó el nombre de Julián Ortega.'],['Lucía','Bienvenidos al Hotel Ortega.'],['Mateo','¿Y yo qué soy ahora?'],['Lucía','Mi socio. Como debió ser siempre.'],['','Pero la foto de la azotea ya estaba en manos de un periodista. Fin de la temporada.']]}
+ ]},
+{id:'hijo',t:'Vuelve a casa, hijo',g:'Familia',art:'home',c:['#fbbf24','#2a1606'],free:4,mus:52,trend:'Búsqueda familiar',
+ style:'emotional family drama, Seville, warm amber light, close-ups, tears',
+ hook:'Le dijeron que su bebé murió al nacer. Veinte años después, el médico que firmó aquel papel la reconoce en un supermercado.',
+ ch:{'Carmen':['#fcd34d','woman, 48, short greying hair, beige cardigan, tired eyes'],'Javier':['#93c5fd','man, 20, nursing student, blue hoodie'],'Robles':['#d1d5db','retired doctor, 75, grey coat'],'Lourdes':['#f9a8d4','woman, 55, elegant, pearl necklace'],'Sofía':['#a7f3d0','woman, 22, curly hair, denim jacket']},
+ eps:[
+ {t:'El papel',s:'Supermercado, Sevilla',l:[['','Carmen llevaba veinte años visitando una tumba vacía.'],['Robles','¿Carmen Rivas? Usted dio a luz en 2006, en el Hospital San Telmo.'],['Carmen','Usted firmó que mi hijo había muerto.'],['Robles','Perdóneme. Su hijo no murió. Me pagaron para decir que sí.'],['','El anciano se marchó antes de que ella pudiera preguntar nada más.']]},
+ {t:'La dirección',s:'Puerta del supermercado',l:[['','En el carro había un papel doblado. Una dirección y un nombre: Javier.'],['Carmen','¿Javier? ¿Así se llama mi hijo?'],['','La dirección era una casa en la zona más rica de la ciudad.'],['','En la puerta, un chico de veinte años salía con una mochila. Tenía sus mismos ojos.']]},
+ {t:'Sus ojos',s:'Parada de autobús',l:[['Javier','¿Señora? ¿Está bien? Se ha quedado mirándome.'],['Carmen','Perdona… te pareces mucho a alguien.'],['Javier','Me lo dicen mucho. Soy adoptado, así que quién sabe.'],['Lourdes','¡Javier! Sube al coche. Ahora.']]},
+ {t:'Lourdes',s:'Coche de Lourdes',l:[['Lourdes','No hables con desconocidos.'],['Javier','Mamá, era una señora, no un atracador.'],['','Lourdes miró por el retrovisor. Conocía esa cara. La había visto en un hospital hacía veinte años.'],['Lourdes','Ella no puede saberlo. Nunca.']]},
+ {t:'La prueba',s:'Cafetería del hospital',l:[['Sofía','Me llamo Sofía. Soy la hermana de Javier. Bueno… la de la casa.'],['Carmen','¿Por qué me buscas?'],['Sofía','Porque mi madre ha quemado una carpeta con su nombre. Y he salvado esto.'],['','Era un certificado de nacimiento. Madre: Carmen Rivas.']]},
+ {t:'Cumpleaños',s:'Casa de Lourdes',l:[['','Javier cumplía veinte años. Carmen apareció en la fiesta como camarera.'],['Lourdes','¿Qué haces en mi casa?'],['Carmen','Ver a mi hijo soplar las velas. Veinte años tarde.'],['Lourdes','Si dices una palabra, te denuncio.'],['Javier','¿Qué pasa aquí? Mamá… ¿por qué te tiemblan las manos?']]},
+ {t:'La verdad',s:'Salón de la fiesta',l:[['Sofía','Porque ella es tu madre, Javier. La de verdad.'],['','Silencio. Se oyó caer una copa.'],['Javier','Es mentira, ¿verdad, mamá?'],['Lourdes','Yo te he criado. Yo te he dado todo.'],['Javier','Eso no es un no.']]},
+ {t:'Dos madres',s:'Parque, al anochecer',l:[['Javier','¿Por qué no me buscaste antes?'],['Carmen','Porque me dieron una tumba, hijo. Te lloré cada domingo.'],['Javier','No sé qué sentir.'],['Carmen','No tienes que sentir nada hoy. Solo déjame estar cerca.'],['','Javier no la abrazó. Pero tampoco se fue.']]},
+ {t:'El médico',s:'Residencia de ancianos',l:[['Robles','Lourdes pagó. Pero no fue la única. Había una red entera.'],['Carmen','¿Cuántos niños?'],['Robles','Cuarenta y dos. Guardé los nombres por si algún día me atrevía.'],['Javier','Pues atrévase ahora. Yo le acompaño.']]},
+ {t:'Volver a casa',s:'Casa de Carmen',l:[['','La lista llegó a la policía. Cuarenta y dos familias recibieron una llamada esa semana.'],['Javier','¿Puedo quedarme a cenar?'],['Carmen','Esta es tu casa. Siempre lo ha sido.'],['Sofía','¿Hay sitio para una hermana que no es de sangre?'],['Carmen','Hay sitio para los dos. Fin de la temporada.']]}
+ ]},
+{id:'loba',t:'La loba de Sierra Nevada',g:'Fantasía',art:'sierra',c:['#a78bfa','#0b1030'],free:4,mus:46,trend:'Hombres lobo',
+ style:'dark fantasy, Sierra Nevada mountains under full moon, silver and violet, mist',
+ hook:'La noche que cumple veinte años, a Alba se le vuelven dorados los ojos. Desde la sierra, algo aúlla su nombre.',
+ ch:{'Alba':['#c4b5fd','woman, 20, law student, long light-brown hair, golden eyes'],'Hugo':['#fca5a5','man, 21, student, hoodie, loyal'],'Rosario':['#fde68a','old woman, 70, black shawl, farmhouse'],'Kael':['#67e8f9','man, 28, wild dark hair, golden eyes, leather jacket']},
+ eps:[
+ {t:'Luna llena',s:'Residencia de estudiantes, Granada',l:[['','Alba cumplía veinte años la noche de luna llena.'],['Alba','¿Por qué me arden los ojos?'],['Hugo','Alba, tus pupilas… son doradas.'],['','Desde la sierra, un aullido respondió a su nombre.']]},
+ {t:'El aullido',s:'Carretera de la sierra',l:[['Alba','Tengo que ir. No sé por qué, pero tengo que ir.'],['Hugo','Te llevo. No pienso dejarte sola.'],['Kael','Ella viene sola. El humano se queda.'],['','El hombre que cortaba la carretera tenía los mismos ojos dorados que Alba.']]},
+ {t:'Kael',s:'Bosque, de noche',l:[['Kael','Eres la última hija de la Loba Blanca. Te hemos buscado veinte años.'],['Alba','Yo estudio Derecho en Granada. Mi madre es profesora.'],['Kael','Tu madre no es tu madre.'],['','Alba sintió que los huesos se le movían bajo la piel.']]},
+ {t:'La transformación',s:'Claro del bosque',l:[['','Dolía como si el mundo se rompiera por dentro.'],['Kael','No luches contra ella. Déjala salir.'],['Hugo','¿Alba? ¿Eres tú?'],['','Una loba blanca lo miraba desde los árboles.']]},
+ {t:'Abuela Rosario',s:'Cortijo en la sierra',l:[['Rosario','Sabía que este día llegaría.'],['Alba','¿Tú lo sabías? ¿Toda mi vida?'],['Rosario','Te escondimos porque la manada de Kael mató a tu verdadera madre.'],['Kael','Eso es mentira. Y puedo demostrarlo.']]},
+ {t:'Dos versiones',s:'Puerta del cortijo',l:[['Kael','Tu madre murió protegiéndonos de los cazadores. Rosario era uno de ellos.'],['Rosario','No le escuches, Alba.'],['Alba','Abuela… ¿qué es eso de la pared?'],['','Sobre la chimenea colgaba una piel de lobo blanco.']]},
+ {t:'La piel',s:'Salón del cortijo',l:[['Rosario','No es lo que piensas. La guardé para que nadie la usara.'],['Alba','¿Es… mi madre?'],['Rosario','Quien la viste hereda su poder.'],['Hugo','Alba, vienen luces por el camino. Muchas.'],['Kael','Cazadores.']]},
+ {t:'Cazadores',s:'Camino del cortijo',l:[['','Diez linternas. Diez rifles con balas de plata.'],['Kael','¡Manada, a mí!'],['Alba','No. Si peleamos, morirá gente de los dos lados.'],['Alba','Abuela, dame la piel.'],['Rosario','Si te la pones, no habrá vuelta atrás.']]},
+ {t:'Loba Blanca',s:'Cumbre del Veleta',l:[['','Alba se puso la piel y la luna pareció bajar a tocarla.'],['','Los rifles de los cazadores se cubrieron de escarcha.'],['Kael','Nadie había hecho eso en cien años.'],['Hugo','Alba… ¿sigues ahí?'],['Alba','Sigo aquí, Hugo. Pero ya no soy solo Alba.']]},
+ {t:'La elección',s:'Amanecer en la sierra',l:[['Kael','La manada necesita una líder. Quédate.'],['Hugo','¿Y tu vida en Granada? ¿Y yo?'],['Alba','Quizá no tenga que elegir.'],['','En la ciudad, el jefe de los cazadores miraba una foto de Alba transformada. Fin de la temporada.']]}
+ ]},
+{id:'exmarido',t:'Mi jefe es mi exmarido',g:'Oficina',art:'city',c:['#ffb86b','#0f2a3d'],free:4,mus:62,trend:'CEO + segunda oportunidad',
+ style:'sleek office romance, Madrid skyscrapers, warm orange vs teal, glossy',
+ hook:'Primer día en la startup de moda de Madrid. El CEO es el marido que desapareció hace cinco años… y finge no conocerla.',
+ ch:{'Sara':['#ffb86b','woman, 31, sharp bob haircut, beige blazer'],'Diego':['#6ee7b7','man, 34, CEO, dark turtleneck, tense jaw'],'Nerea':['#f0a6ff','woman, 30, perfect ponytail, white suit'],'Iván':['#93c5fd','man, 38, IT guy, glasses, nervous']},
+ eps:[
+ {t:'Primer día',s:'Torre de oficinas, planta 32',l:[['','Sara llevaba cinco años sin saber nada de su exmarido. Hasta hoy.'],['Nerea','Te presento al CEO de Nubia, Diego Arranz.'],['Sara','No. No puede ser él.'],['Diego','Encantado, señora Morales. ¿Nos conocemos?'],['','Él fingía no conocerla. Pero le temblaba la mano.']]},
+ {t:'Fingir',s:'Sala de reuniones',l:[['Sara','¿Vas a hacer como si no hubiéramos estado casados?'],['Diego','Aquí dentro, sí. Nadie puede saberlo.'],['Sara','Te fuiste sin una nota, Diego. Cinco años.'],['Diego','Me fui para protegerte. Algún día lo entenderás.'],['Nerea','¿Interrumpo algo?']]},
+ {t:'Nerea',s:'Cafetería de la oficina',l:[['Nerea','Te lo digo porque me caes bien: no te acerques a Diego.'],['Sara','¿Por qué?'],['Nerea','Porque es mi prometido. Nos casamos en junio.'],['Sara','Enhorabuena… de verdad.']]},
+ {t:'El pendrive',s:'Despacho de Sara, de noche',l:[['','En el cajón de su mesa nueva, Sara encontró un pendrive con su nombre.'],['Iván','Eso lo dejé yo. Trabajé con Diego antes de Nubia.'],['Sara','¿Qué hay dentro?'],['Iván','La razón por la que desapareció. Y por la que tú sigues viva.']]},
+ {t:'Lo que vio Sara',s:'Coche de Sara',l:[['','El vídeo mostraba a Diego entregando documentos a la policía.'],['Sara','Denunció a su propio socio… por blanqueo.'],['Iván','Y el socio juró vengarse de lo que Diego más quería.'],['Sara','De mí.'],['','Un coche negro llevaba diez minutos siguiéndola.']]},
+ {t:'El coche negro',s:'M-30, de noche',l:[['Sara','Diego, me están siguiendo.'],['Diego','No cuelgues. Gira en la próxima salida. Ya voy.'],['','Otro coche se cruzó y le cortó el paso al coche negro.'],['Diego','Sube. Rápido.'],['Sara','¿Ahora sí me conoces?']]},
+ {t:'Refugio',s:'Casa en la sierra de Madrid',l:[['Diego','Aquí veníamos los domingos, ¿te acuerdas?'],['Sara','Me acuerdo de todo. Ese es el problema.'],['Diego','Nunca firmé los papeles del divorcio, Sara.'],['Diego','Sigues siendo mi mujer.']]},
+ {t:'La prometida',s:'Oficina, lunes',l:[['Nerea','¿Dónde estuvo Diego el fin de semana? ¿Contigo?'],['Sara','Nerea, hay cosas que no sabes.'],['Nerea','Sé más de lo que crees. Por ejemplo, para quién trabajo de verdad.'],['','Nerea le enseñó el móvil: una foto de Sara dormida en la casa de la sierra.']]},
+ {t:'Doble juego',s:'Parking, planta -3',l:[['Iván','Nerea trabaja para el antiguo socio. Siempre lo ha hecho.'],['Diego','Entonces la boda era una tapadera para vigilarme.'],['Iván','Mañana hay junta. Va a presentar pruebas falsas contra ti.']]},
+ {t:'La junta',s:'Planta 32',l:[['Nerea','Este informe demuestra que Diego desvía fondos.'],['Sara','Y este vídeo demuestra quién lo ha falsificado.'],['Diego','Seguridad, acompañen a la señora fuera.'],['Sara','Y después, señor Arranz, hablaremos de nuestro divorcio.'],['Diego','No pienso firmarlo nunca. Fin de la temporada.']]}
+ ]}
+];
+const TOP=['renaci','capo','repartidor','hab13','albaicin','hijo','loba','exmarido'];
+const HERO=['renaci','capo','hab13'];
+const ROWS=[['Venganza y segundas oportunidades',['renaci','repartidor','albaicin','exmarido']],['Amores peligrosos',['capo','exmarido','albaicin']],['Miedo y fantasía',['hab13','loba']],['Para llorar',['hijo','albaicin','renaci']]];
+
+const COIN='<svg class="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc53d"/><circle cx="12" cy="12" r="7" fill="none" stroke="#c98a00" stroke-width="2"/><path d="M12 8v8M9.5 10.5h5" stroke="#c98a00" stroke-width="2"/></svg>';
+const I={
+ play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',
+ pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 5l-7 7 7 7"/></svg>',
+ prev:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>',
+ next:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>',
+ list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+ snd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
+ mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
+ heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg>',
+ eps:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5M16 4v5"/></svg>',
+ share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v12M7 8l5-5 5 5"/></svg>',
+ cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+};
+
+/* ---------- Estado y economía ---------- */
+const EP_COST=40, AD_MAX=10, AD_REWARD=15;
+const PACKS=[{n:100,b:0,e:0.99},{n:500,b:50,e:4.99},{n:1000,b:200,e:9.99},{n:2000,b:600,e:19.99}];
+const VIP={w:{n:'Pase semanal',e:4.99,d:7},m:{n:'Pase mensual',e:12.99,d:30},a:{n:'Pase anual',e:59.99,d:365}};
+const CHECK=[10,30,15,20,25,25,80];
+const KEY='vertigo_v1';
+const def=()=>({coins:100,bonus:0,bonusExp:0,vip:null,unl:{},own:{},prog:{},seen:{},ck:{last:'',streak:0},ads:{d:'',n:0},likes:[],custom:[],hist:[],tasks:{},recent:[]});
+let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=def()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dstr(new Date());
+const fdate=ms=>new Date(ms).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
+const eur=n=>n.toLocaleString('es-ES',{style:'currency',currency:'EUR'});
+const all=()=>SERIES.concat(S.custom);
+const byId=id=>all().find(s=>s.id===id);
+const bonusNow=()=>S.bonusExp&&Date.now()>S.bonusExp?0:S.bonus;
+const bal=()=>S.coins+bonusNow();
+const vipOn=()=>!!(S.vip&&S.vip.until>Date.now());
+const VID={};
+function spend(n){const b=bonusNow();if(S.coins+b<n)return false;const fb=Math.min(b,n);S.bonus=b-fb;S.coins-=n-fb;save();return true}
+function addBonus(n){S.bonus=bonusNow()+n;S.bonusExp=Date.now()+30*864e5;save()}
+function log(txt){S.hist.unshift({t:Date.now(),x:txt});S.hist=S.hist.slice(0,60);save()}
+const can=(s,i)=>i<s.free||vipOn()||!!S.own[s.id]||(S.unl[s.id]||[]).includes(i);
+function unlock(s,i){(S.unl[s.id]=S.unl[s.id]||[]).push(i);save()}
+const left=s=>s.eps.filter((_,i)=>!can(s,i)).length;
+const serPrice=s=>Math.max(1.99,Math.round(left(s)*EP_COST/100*0.75)-0.01);
+function adsLeft(){if(S.ads.d!==today())S.ads={d:today(),n:0};return AD_MAX-S.ads.n}
+function hue(str){let h=0;for(const c of str)h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 80% 75%)`}
+const chOf=(s,w)=>{const v=s.ch&&s.ch[w];return Array.isArray(v)?v:[v||hue(w),'']};
+const col=(s,w)=>chOf(s,w)[0];
+const nextEp=s=>Math.min(S.prog[s.id]||0,s.eps.length-1);
+const firstLine=s=>{const l=s.eps[0]&&s.eps[0].l.find(x=>x[0]);return l?`«${l[1]}»`:''};
+
+/* ---------- Ilustraciones ---------- */
+function bust(c,init){const id='b'+Math.random().toString(36).slice(2,7);return `<svg viewBox="0 0 120 140" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".25"/></linearGradient></defs><path d="M8 140c0-34 22-54 52-54s52 20 52 54z" fill="url(#${id})"/><circle cx="60" cy="50" r="32" fill="${c}"/><path d="M28 48c2-22 18-32 34-32s30 10 32 30c-8-10-20-14-32-14s-26 6-34 16z" fill="#000" opacity=".28"/><text x="60" y="64" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="38" fill="#140c16" opacity=".75">${esc(init)}</text></svg>`}
+function cover(s,clean){
+ const [a,b]=s.c||['#ff3d6e','#1b0f2a'];const id='g'+Math.random().toString(36).slice(2,8);
+ let art='';const k=s.art;
+ if(k==='alhambra')art=`<circle cx="300" cy="230" r="70" fill="#ffe8c2" opacity=".9"/><path d="M0 560 Q120 470 240 500 T480 470 L480 800 L0 800Z" fill="#2a0c2e"/><g fill="#1a0620"><rect x="70" y="420" width="60" height="110"/><rect x="140" y="390" width="40" height="140"/><rect x="190" y="440" width="120" height="90"/><rect x="320" y="400" width="50" height="130"/><path d="M60 420h80l-40-30zM315 400h60l-30-28z"/></g><g fill="#ffcf7a" opacity=".8"><rect x="85" y="450" width="8" height="12"/><rect x="155" y="420" width="8" height="12"/><rect x="215" y="470" width="8" height="12"/><rect x="335" y="430" width="8" height="12"/><rect x="250" y="470" width="8" height="12"/></g>`;
+ else if(k==='city')art=`<g fill="#071824" opacity=".9">${[0,50,95,150,205,250,300,355,410].map((x,i)=>`<rect x="${x}" y="${300+((i*67)%160)}" width="44" height="600"/>`).join('')}</g><g fill="#ffd9a0" opacity=".7">${Array.from({length:40},(_,i)=>`<rect x="${(i*53)%440+8}" y="${380+((i*97)%300)}" width="6" height="9"/>`).join('')}</g><rect x="0" y="640" width="480" height="160" fill="#04111a"/>`;
+ else if(k==='sierra')art=`<circle cx="330" cy="200" r="85" fill="#f4f1ff"/><path d="M0 520 L120 360 L190 440 L290 300 L400 450 L480 380 L480 800 L0 800Z" fill="#1c1747"/><path d="M290 300 L262 340 L290 332 L318 344Z M120 360 L100 388 L122 382 L140 390Z" fill="#fff"/><path d="M0 620 Q240 560 480 620 L480 800 L0 800Z" fill="#090b1f"/>`;
+ else if(k==='stairs')art=`<path d="${Array.from({length:9},(_,i)=>`M${60+i*36} ${740-i*52}h36v${52}h-36z`).join('')}" fill="#2a0712"/><path d="M60 740 L384 324 L420 324 L420 800 L60 800Z" fill="#14030a"/><circle cx="330" cy="170" r="60" fill="#ffd1dc" opacity=".25"/><path d="M200 250 q40 -30 70 10 q-10 60 -40 80 q-40 -20 -30 -90z" fill="#fff" opacity=".85"/><path d="M180 300 q60 40 120 0 l-20 140 q-40 20 -80 0z" fill="#fff" opacity=".55"/>`;
+ else if(k==='sea')art=`<circle cx="140" cy="210" r="70" fill="#ffe4b5" opacity=".95"/><rect y="470" width="480" height="330" fill="#06122b"/><g stroke="#ffe4b5" stroke-width="3" opacity=".5">${Array.from({length:8},(_,i)=>`<path d="M${110-i*6} ${490+i*24}h${60+i*12}"/>`).join('')}</g><path d="M290 460 h150 l-20 26 h-112z M340 460 v-60 l50 60z" fill="#0b0b16"/><path d="M0 470 Q90 430 170 470" fill="#0b0b16"/>`;
+ else if(k==='clock')art=`<circle cx="240" cy="300" r="140" fill="none" stroke="#cbd5e1" stroke-width="6" opacity=".6"/><g stroke="#cbd5e1" stroke-width="5" opacity=".7">${Array.from({length:12},(_,i)=>{const r=i*Math.PI/6;return `<path d="M${240+Math.sin(r)*118} ${300-Math.cos(r)*118}L${240+Math.sin(r)*132} ${300-Math.cos(r)*132}"/>`}).join('')}</g><path d="M240 300 L285 310" stroke="#e11d48" stroke-width="8" stroke-linecap="round"/><path d="M240 300 L272 207" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/><rect x="170" y="520" width="140" height="280" fill="#0b0f18" stroke="#334155" stroke-width="4"/><text x="240" y="600" text-anchor="middle" font-family="Anton,Impact" font-size="56" fill="#94a3b8">13</text><rect x="235" y="790" width="10" height="10" fill="#fde68a"/>`;
+ else if(k==='home')art=`<circle cx="360" cy="180" r="50" fill="#fff3c4" opacity=".7"/><path d="M80 520 L240 390 L400 520 V800 H80Z" fill="#1e0f04"/><rect x="200" y="560" width="80" height="90" fill="#ffc35a"/><path d="M240 560v90M200 605h80" stroke="#1e0f04" stroke-width="6"/><circle cx="240" cy="605" r="60" fill="#ffc35a" opacity=".15"/>`;
+ else art=`<circle cx="240" cy="300" r="140" fill="#ffffff" opacity=".12"/><path d="M0 600 Q240 500 480 600 L480 800 L0 800Z" fill="#000" opacity=".35"/>`;
+ const title=clean?'':`<text x="24" y="760" font-family="Anton,Impact,sans-serif" font-size="46" fill="#fff">${esc(s.t.length>18?s.t.slice(0,17)+'…':s.t)}</text>`;
+ return `<svg viewBox="0 0 480 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="480" height="800" fill="url(#${id})"/>${art}${title}</svg>`;
+}
+
+/* ---------- Sonido: ambiente y golpe dramático ---------- */
+let AC=null,amb=null;
+function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
+function ambient(base){stopAmb();const c=ac();if(!c)return;const g=c.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.035,c.currentTime+2);const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=420;const os=[1,1.5,2.01].map(m=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=base*m;o.detune.value=(Math.random()-.5)*14;o.connect(f);o.start();return o});f.connect(g);g.connect(c.destination);amb={g,os}}
+function stopAmb(){if(!amb||!AC)return;const {g,os}=amb;amb=null;try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(g.gain.value,AC.currentTime);g.gain.linearRampToValueAtTime(0,AC.currentTime+.6);setTimeout(()=>os.forEach(o=>o.stop()),700)}catch(e){}}
+function hit(){const c=ac();if(!c)return;try{const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(90,c.currentTime);o.frequency.exponentialRampToValueAtTime(32,c.currentTime+1.1);g.gain.setValueAtTime(.32,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+1.4);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+1.5)}catch(e){}}
+
+/* ---------- Vistas ---------- */
+const view=document.getElementById('view');
+let tab='home',genre='Todos',query='',edit=null;
+function wallet(){document.getElementById('wallet').innerHTML=`${COIN}<span>${bal()}</span>${vipOn()?'<span class="vip">VIP</span>':''}`}
+let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),2600)}
+function go(t){tab=t;for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-current',b.dataset.t===t);render()}
+function render(){feedStop();if(F.io)F.io.disconnect();wallet();view.innerHTML=({home,shorts,rew,list,me,disc,std})[tab]();view.scrollTop=0;if(tab==='home')heroDots();if(tab==='shorts'){feedInit();giftTick()}}
+function tile(s,rank){const p=S.prog[s.id]||0;return `<button class="tile" data-eps="${esc(s.id)}"><div class="poster">${cover(s)}<span>${s.eps.length} ep.</span>${s.trend&&!rank?'':''}</div>${p?`<div class="prog"><i style="width:${Math.round((p+1)/s.eps.length*100)}%"></i></div>`:''}<b>${esc(s.t)}</b><span class="tiny">${esc(s.g)} · ${s.free} gratis</span></button>`}
+const CAT=['Para ti','Nuevo','Éxitos','Venganza','Romance','Mafia','Millonario','Suspense','Fantasía','Familia','Oficina'];
+let cat='Para ti',lsub='rec',rsub='p';
+function catList(){const a=all().filter(s=>s.eps.length);const mine=S.custom.filter(s=>s.eps.length);
+ if(cat==='Para ti')return TOP.map(byId).filter(Boolean).concat(mine);
+ if(cat==='Nuevo')return mine.slice().reverse().concat(['hab13','repartidor','renaci','capo','hijo'].map(byId).filter(Boolean));
+ if(cat==='Éxitos')return TOP.slice(0,4).map(byId).filter(Boolean);
+ return a.filter(s=>s.g===cat)}
+function ptile(s){const r=TOP.indexOf(s.id);return `<button class="ptile" data-eps="${esc(s.id)}"><div class="poster">${cover(s)}<span>Total EP${s.eps.length}</span>${r>-1&&r<3?'<em>Hot</em>':''}</div><b>${esc(s.t)}</b><small>${esc(s.trend||s.g)}</small></button>`}
+function contBar(){const s=byId(S.recent[0]);if(!s||S.hideCont===s.id+nextEp(s))return '';const n=nextEp(s);
+ return `<div class="contbar"><button class="mini" data-eps="${esc(s.id)}" aria-label="Episodios">${cover(s,true)}</button><div class="ct"><b>${esc(s.t)}</b><small><span class="acc">EP.${n+1}</span> / EP.${s.eps.length}</small></div><button class="cplay" data-play="${esc(s.id)}" data-ep="${n}" aria-label="Seguir viendo">${I.play}</button><button class="cx" data-hidecont="${esc(s.id+n)}" aria-label="Ocultar">×</button></div>`}
+function home(){
+ const l=catList();
+ return `<div class="vipstrip"><button class="vipchip" data-vippage="1">${vipOn()?'Eres VIP':'Hazte VIP · todo el catálogo'}</button></div>
+ <div class="chips stick">${CAT.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('')}</div>
+ ${l.length?`<div class="pgrid">${l.map(ptile).join('')}</div>`:'<p class="empty">Aún no hay series en esta categoría.</p>'}
+ <p class="tiny" style="text-align:center;padding:8px 16px 20px">Series de ficción creadas con inteligencia artificial.</p>${contBar()}`;
+}
+function heroDots(){const h=document.getElementById('hero'),d=document.getElementById('dots');if(!h||!d)return;h.addEventListener('scroll',()=>{const i=Math.round(h.scrollLeft/h.clientWidth);d.querySelectorAll('i').forEach((x,k)=>x.classList.toggle('on',k===i))},{passive:true})}
+function shorts(){
+ const order=TOP.map(byId).filter(Boolean).concat(S.custom.filter(s=>s.eps.length));
+ return `<button class="gift" id="gift" data-gift="1" aria-label="Premio por ver">${GIFT}<span id="giftt"></span></button><div class="feed" id="feed">${order.map(s=>{const n=can(s,nextEp(s))?nextEp(s):0;const lk=S.likes.includes(s.id);return `<article class="slide" data-sid="${esc(s.id)}" data-n="${n}">${cover(s,true)}<div class="shade"></div>
+ <div class="fscene">${esc(s.eps[n].s||'')}</div><div class="fwho"></div><div class="fsub"></div>
+ <button class="tap" data-play="${esc(s.id)}" data-ep="${n}" aria-label="Ver ${esc(s.t)} con sonido"></button>
+ <div class="fcta hide"><p class="tiny">Continúa la historia</p><button class="btn" data-play="${esc(s.id)}" data-ep="${Math.min(n+1,s.eps.length-1)}">${I.play}Episodio ${Math.min(n+2,s.eps.length)}</button></div>
+ <div class="side"><button data-like="${esc(s.id)}" class="${lk?'liked':''}" aria-label="Guardar">${I.heart}${lk?'Guardada':'Guardar'}</button>
+ <button data-eps="${esc(s.id)}" aria-label="Episodios">${I.eps}${s.eps.length} ep.</button>
+ <button data-share="${esc(s.id)}" aria-label="Copiar enlace">${I.share}Enlace</button></div>
+ <div class="finfo"><div><span class="tag hot">${esc(s.trend||s.g)}</span><span class="tag ai">IA</span></div><b>${esc(s.t)}</b><p>${esc(s.hook)}</p>
+ <div class="epbar"><button data-eps="${esc(s.id)}">EP.${n+1} / EP.${s.eps.length}</button><button class="va" data-play="${esc(s.id)}" data-ep="${n}">Ver ahora ›</button></div>
+ <div class="fprog"><i></i></div></div></article>`}).join('')}</div>`;
+}
+/* Reproducción automática en el feed (sin voz hasta que tocas) */
+const F={el:null,k:0,tm:null,io:null};
+function feedStop(){clearTimeout(F.tm);F.el=null}
+function feedRun(el){
+ feedStop();F.el=el;F.k=0;const s=byId(el.dataset.sid),n=+el.dataset.n,e=s.eps[n];
+ el.querySelector('.fcta').classList.add('hide');
+ const stepF=()=>{if(F.el!==el)return;
+  if(F.k>=e.l.length){el.querySelector('.fcta').classList.remove('hide');el.querySelector('.fsub').innerHTML='';el.querySelector('.fwho').innerHTML='';return}
+  const [w,t]=e.l[F.k];const c=w?col(s,w):'#fff';
+  el.querySelector('.fwho').innerHTML=w?`${bust(c,w[0])}<b>${esc(w)}</b>`:'';el.querySelector('.fwho').style.setProperty('--glow',c);
+  el.querySelector('.fsub').innerHTML=`<div class="sub ${w?'':'nar'}">${w?`<small style="color:${c}">${esc(w.toUpperCase())}</small>`:''}<span>${esc(t)}</span></div>`;
+  el.querySelector('.fprog i').style.width=Math.round((F.k+1)/e.l.length*100)+'%';
+  F.k++;F.tm=setTimeout(stepF,dur(t)+300)};
+ stepF();
+}
+function feedInit(){
+ const fd=document.getElementById('feed');if(!fd)return;if(F.io)F.io.disconnect();
+ F.io=new IntersectionObserver(es=>{for(const x of es){if(x.isIntersecting&&x.intersectionRatio>.6)feedRun(x.target)}},{root:fd,threshold:[.6]});
+ fd.querySelectorAll('.slide').forEach(s=>F.io.observe(s));
+}
+function disc(){
+ const gs=['Todos',...new Set(all().map(s=>s.g))];const q=query.toLowerCase();
+ const listS=all().filter(s=>s.eps.length&&(genre==='Todos'||s.g===genre)&&(!q||(s.t+' '+s.hook+' '+(s.trend||'')).toLowerCase().includes(q)));
+ return `<div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="text" placeholder="Busca venganza, mafia, hombres lobo…" value="${esc(query)}" aria-label="Buscar series"></div>
+ <div class="chips">${gs.map(g=>`<button class="chip" data-g="${esc(g)}" aria-pressed="${g===genre}">${esc(g)}</button>`).join('')}</div>
+ ${listS.length?`<div class="grid">${listS.map(s=>tile(s)).join('')}</div>`:'<p class="empty">No hay series que coincidan.</p>'}`;
+}
+function seg(name,cur,opts){return `<div class="seg">${opts.map(([v,t])=>`<button data-${name}="${v}" aria-pressed="${v===cur}">${t}</button>`).join('')}</div>`}
+function list(){
+ const src=lsub==='rec'?S.recent.map(byId).filter(Boolean):S.likes.map(byId).filter(Boolean);
+ return `<div class="sec-h"><h2 style="font-family:Figtree;font-weight:800;font-size:28px">Mis series</h2></div>${seg('lsub',lsub,[['rec','Vistos recientemente'],['fav','Guardadas']])}
+ ${vipOn()?'':`<button class="vipban" data-vippage="1"><span>Acceso ilimitado a todas las series</span><span>›</span></button>`}
+ ${src.length?src.map(s=>{const n=nextEp(s);return `<div class="lrow"><button class="mini" data-eps="${esc(s.id)}">${cover(s,true)}<i style="width:${Math.round((n+1)/s.eps.length*100)}%"></i></button><div class="lt"><b>${esc(s.t)}</b><small><span class="acc">EP.${n+1}</span> / EP.${s.eps.length}</small></div><button class="btn sec sm" data-play="${esc(s.id)}" data-ep="${n}">${I.play}Seguir</button></div>`}).join(''):`<p class="empty">${lsub==='rec'?'Aún no has visto nada. Empieza en Para ti.':'Pulsa el corazón en una serie para guardarla aquí.'}</p>`}`;
+}
+const MILES=[[120,10],[600,15],[1200,35],[1800,60]];
+function wt(){if(!S.wt||S.wt.d!==today())S.wt={d:today(),s:0,cl:[]};return S.wt}
+function nextMile(){const w=wt();return MILES.find(([t])=>!w.cl.includes(t))}
+function vipBody(){return `<div class="vben">${[['Todo el catálogo','Sin monedas ni esperas'],['Sin anuncios','Ni para desbloquear'],['Estrenos antes','24 h antes que nadie'],['Cancela cuando quieras','Con un toque en Perfil']].map(([a,b])=>`<div><span class="ck">✓</span><div><b>${a}</b><small>${b}</small></div></div>`).join('')}</div>
+ ${Object.entries(VIP).map(([k,v])=>`<button class="plan ${k==='w'?'hot':''}" data-vip="${k}"><div><b>${v.n}</b><small>${k==='a'?`Sale a ${eur(v.e/52)} por semana`:`${v.d} días · renovación automática`}</small></div><span class="pp">${eur(v.e)}</span></button>`).join('')}
+ <p class="demo">Modo demostración: no se cobra nada. Los precios mostrados son los reales del plan, sin descuentos inventados.</p>`}
+function rew(){
+ const done=S.ck.last===today();const y=new Date();y.setDate(y.getDate()-1);
+ const streak=(S.ck.last===today()||S.ck.last===dstr(y))?S.ck.streak:0;
+ const idx=streak%7,cnt=done?((streak-1)%7)+1:idx;const al=adsLeft();const w=wt();
+ if(rsub==='v')return `${seg('rsub',rsub,[['p','Premios'],['v','Centro VIP']])}<div class="card"><h2 style="font-size:30px;color:var(--gold)">Plan Premium</h2>${vipOn()?`<p class="muted">Activo hasta el ${fdate(S.vip.until)}.</p>`:''}${vipBody()}</div>`;
+ return `${seg('rsub',rsub,[['p','Premios'],['v','Centro VIP']])}
+ <div class="bonh"><div><small>Tu bonificación</small><div class="bn">${COIN}<b>${bonusNow()}</b></div></div><button class="tiny" data-nav="me">Mi cartera ›</button></div>
+ <div class="card"><h3 style="font-family:Figtree;font-weight:800;font-size:22px">Registro diario</h3><p class="tiny">Si fallas un día, la racha vuelve al día 1.</p>
+ <div class="ckg">${CHECK.map((v,i)=>`<div class="ckd ${i<cnt?'done':''} ${!done&&i===idx?'next':''} ${i===6?'wide':''}"><small>Día ${i+1}</small>${COIN}<b>+${v}</b></div>`).join('')}</div>
+ <button class="btn gold full" id="checkin" ${done?'disabled':''}>${done?'Vuelve mañana':'Recoger +'+CHECK[idx]}</button>
+ ${done&&!S.ck.dbl?`<button class="btn sec full" id="ckdbl" style="margin-top:8px" ${al?'':'disabled'}>Ver un anuncio y duplicar el premio de hoy</button>`:''}</div>
+ <div class="card"><div class="task" style="border:0;padding-top:0"><div><b>Ver dramas</b><span class="tiny">Hoy llevas ${Math.floor(w.s/60)} min · se reinicia a las 0:00</span></div></div>
+ <div class="miles">${MILES.map(([t,c])=>{const ok=w.s>=t,cl=w.cl.includes(t);return `<button class="mile ${ok?'ok':''} ${cl?'cl':''}" data-mile="${t}" ${ok&&!cl?'':'disabled'}><span>${COIN}+${c}</span><i></i><small>${t/60} min</small></button>`}).join('')}</div></div>
+ <div class="sec-h" style="padding-top:6px"><h2 style="font-family:Figtree;font-weight:800">Ver anuncios, ganar bono</h2></div>
+ <div class="adg"><button class="adc" id="adtask" ${al?'':'disabled'}><b>Ver un anuncio</b><span>${AD_MAX-al}/${AD_MAX}</span><em>${COIN}+${AD_REWARD}</em></button>
+ <button class="adc" id="notif" ${S.tasks.notif?'disabled':''}><b>Activar avisos de estreno</b><span>${S.tasks.notif?'1/1':'0/1'}</span><em>${COIN}+20</em></button>
+ <button class="adc" id="invite" ${S.tasks.inv?'disabled':''}><b>Invitar a un amigo</b><span>${S.tasks.inv?'1/1':'0/1'}</span><em>${COIN}+40</em></button>
+ <div class="adc"><b>Terminar una temporada</b><span>${Object.keys(S.tasks.fin||{}).length} hechas</span><em>${COIN}+50</em></div></div>
+ <div class="card"><b>Cómo funcionan los bonos</b><p class="tiny">1. Los bonos solo sirven para ver episodios y caducan a los 30 días.<br>2. Al desbloquear se gastan primero los bonos y después las monedas compradas.<br>3. El registro diario y los minutos vistos se reinician cada noche a las 0:00.</p></div>`;
+}
+function me(){
+ if(!S.uid){S.uid=String(Math.floor(1e8+Math.random()*9e8));save()}
+ return `<div class="phead"><div class="av">V</div><div><b>Invitado</b><small>UID ${esc(S.uid)}</small></div></div>
+ <button class="pcard" data-vippage="1"><div class="pct"><b>${vipOn()?'Eres Premium':'Plan Premium'}</b><small>${vipOn()?`Activo hasta el ${fdate(S.vip.until)}`:'Acceso ilimitado y sin anuncios'}</small></div><span>›</span>
+ <div class="pben"><span>Todo el catálogo</span><span>Sin anuncios</span><span>Estrenos antes</span><span>Cancela con un toque</span></div></button>
+ <div class="wcard"><div class="wct"><b>${COIN} Mi cartera</b></div><div class="wrow"><div><b class="g">${S.coins}</b><small>Monedas</small></div><div><b class="g">${bonusNow()}</b><small>Bono</small></div><button class="btn gold" id="shop">Recargar</button></div></div>
+ ${vipOn()&&S.vip.auto?'<button class="btn sec full" id="cancel" style="margin:0 16px 14px;width:calc(100% - 32px)">Cancelar suscripción</button>':''}
+ <div class="menu"><button data-t2="rew"><span>Premios</span><em class="chipy">Obtener bonos</em><span>›</span></button>
+ <button data-nav="std"><span>Estudio de creación</span><span>›</span></button>
+ <button id="histb"><span>Movimientos</span><span>›</span></button>
+ <button id="helpb"><span>Ayuda y soporte</span><span>›</span></button>
+ <button id="reset"><span>Reiniciar demo</span><span>›</span></button></div>`;
+}
+function std(){
+ const cur=edit&&S.custom.find(s=>s.id===edit);
+ if(cur)return `<div class="sec-h"><h2>${esc(cur.t)}</h2><button class="btn sec" id="stdback">Volver</button></div>
+ <div class="card"><b>Episodios (${cur.eps.length})</b>${cur.eps.map((e,i)=>`<div class="kv"><span>${i+1}. ${esc(e.t)} ${VID[cur.id+':'+i]?'· vídeo':''}</span><button class="tiny" data-delep="${i}">Quitar</button></div>`).join('')||'<p class="muted">Todavía no hay episodios.</p>'}</div>
+ <form class="card" id="epform"><b>Añadir episodio ${cur.eps.length+1}</b><br><br>
+ <label>Título<input type="text" name="t" required maxlength="60" placeholder="El secreto"></label>
+ <label>Guion<textarea name="g" placeholder="# Lugar de la escena&#10;Narración sin nombre.&#10;Lucía: Diálogo del personaje.&#10;Mateo: Respuesta."></textarea></label>
+ <label>Vídeo generado con IA (opcional, MP4 o WebM)<input type="file" name="v" accept="video/mp4,video/webm"></label>
+ <p class="tiny">El guion se guarda en este navegador. El vídeo solo dura esta sesión: en producción se subiría a un servidor de vídeo.</p>
+ <button class="btn full">Añadir episodio</button></form>
+ <div class="card"><label>Episodios gratis<input type="number" id="freeN" min="0" max="${cur.eps.length||1}" value="${cur.free}"></label><button class="btn sec full" id="delser">Eliminar serie</button></div>`;
+ return `<div class="sec-h"><h2>Estudio</h2><button class="btn sec" data-nav="me">Volver</button></div>
+ ${S.custom.length?`<div class="grid">${S.custom.map(s=>`<button class="tile" data-edit="${esc(s.id)}"><div class="poster">${cover(s)}<span>${s.eps.length} ep.</span></div><b>${esc(s.t)}</b></button>`).join('')}</div>`:'<p class="empty">Crea una serie, pega el guion de cada episodio o sube el vídeo que hayas generado con IA, y aparecerá en Inicio y en Shorts.</p>'}
+ <form class="card" id="serform"><b>Nueva serie</b><br><br>
+ <label>Título<input type="text" name="t" required maxlength="50" placeholder="Venganza en Marbella"></label>
+ <label>Gancho<textarea name="h" style="min-height:80px" required maxlength="200" placeholder="Una frase que obligue a ver el episodio 1."></textarea></label>
+ <div class="two"><label>Género<select name="g"><option>Venganza</option><option>Romance</option><option>Millonario</option><option>Mafia</option><option>Familia</option><option>Fantasía</option><option>Suspense</option><option>Oficina</option></select></label>
+ <label>Episodios gratis<input type="number" name="f" min="0" max="30" value="5"></label></div>
+ <div class="two"><label>Color 1<input type="color" name="c1" value="#ff3d6e" style="height:46px;width:100%"></label><label>Color 2<input type="color" name="c2" value="#1b0f2a" style="height:46px;width:100%"></label></div>
+ <button class="btn full">Crear serie</button></form>
+ <div class="card"><b>Copia de seguridad</b><p class="tiny">Copia tus series como texto para pasarlas a otro dispositivo, o pega aquí una copia.</p>
+ <button class="btn sec full" id="exp">Copiar mis series</button><textarea id="imp" style="min-height:70px;margin-top:10px" placeholder="Pega aquí una copia"></textarea><button class="btn sec full" id="impb" style="margin-top:8px">Importar</button></div>`;
+}
+
+/* ---------- Hojas inferiores ---------- */
+const wrap=document.getElementById('sheetWrap'),sheet=document.getElementById('sheet');
+let onClose=null;
+function openSheet(html,cb){const f=onClose;onClose=null;if(f)f();sheet.innerHTML='<div class="grab"></div>'+html;wrap.classList.remove('hide');sheet.scrollTop=0;onClose=cb||null}
+function closeSheet(){wrap.classList.add('hide');sheet.innerHTML='';const f=onClose;onClose=null;if(f)f()}
+wrap.addEventListener('click',e=>{if(e.target===wrap)closeSheet()});
+function epsSheet(s){
+ const cur=P.s&&P.s.id===s.id&&!pl.classList.contains('hide')?P.i:-1;const seen=S.seen[s.id]||[];
+ const names=Object.keys(s.ch||{});
+ openSheet(`<h3>${esc(s.t)}</h3><div>${s.trend?`<span class="tag hot">${esc(s.trend)}</span>`:''}<span class="tag">${esc(s.g)}</span><span class="tag ai">Creado con IA</span></div><p class="muted">${esc(s.hook)}</p>
+ ${names.length?`<div class="cast">${names.map(n=>`<div>${bust(col(s,n),n[0])}${esc(n)}</div>`).join('')}</div>`:''}
+ <button class="btn full" data-play="${esc(s.id)}" data-ep="${nextEp(s)}">${I.play}${S.prog[s.id]?`Seguir por el episodio ${nextEp(s)+1}`:'Empezar episodio 1'}</button>
+ <div class="eplist">${s.eps.map((e,i)=>`<button class="epb ${i===cur?'cur':''} ${seen.includes(i)?'seen':''}" data-goep="${i}" data-sid="${esc(s.id)}" aria-label="Episodio ${i+1}: ${esc(e.t)}">${i+1}${can(s,i)?(i<s.free?'<small>gratis</small>':''):`<small>${I.lock}</small>`}</button>`).join('')}</div>
+ ${left(s)?`<button class="opt hot" data-buyser="${esc(s.id)}"><div><b>Comprar la serie completa</b><span class="tiny">${left(s)} episodios bloqueados · para siempre</span></div><span class="price">${eur(serPrice(s))}</span></button>`:''}
+ <div style="display:flex;gap:8px;margin-top:12px"><button class="btn sec" style="flex:1" data-like="${esc(s.id)}">${I.heart}${S.likes.includes(s.id)?'Guardada':'Guardar'}</button><button class="btn sec" style="flex:1" data-prompts="${esc(s.id)}" data-pi="${Math.max(cur,0)}">${I.cam}Prompts IA</button></div>`);
+}
+function promptText(s,i){
+ const e=s.eps[i];const names=[...new Set(e.l.map(l=>l[0]).filter(Boolean))];
+ const bible=names.map(n=>`- ${n}: ${chOf(s,n)[1]||'describe aquí su aspecto fijo'}`).join('\n');
+ const shots=e.l.map((l,k)=>{const [w,t]=l;return w?`PLANO ${k+1} (4 s): Vertical 9:16, ${s.style||'cinematic drama'}. Location: ${e.s}. Medium close-up of ${w} (${chOf(s,w)[1]||w}), speaking with intense emotion. Dialogue (Spanish, lip sync): "${t}"`:`PLANO ${k+1} (4 s): Vertical 9:16, ${s.style||'cinematic drama'}. Location: ${e.s}. Establishing or action shot showing: ${t} Slow dolly-in, dramatic lighting.`}).join('\n\n');
+ return `${s.t.toUpperCase()} · EPISODIO ${i+1}: ${e.t}\n\nBIBLIA DE PERSONAJES (usa siempre la misma descripción y la misma imagen de referencia para mantener la continuidad):\n${bible}\n\nPLANOS:\n${shots}\n\nCIERRE: congela el último plano 1 s, con zoom rápido y golpe de sonido (cliffhanger). Añade la etiqueta "Contenido generado con IA".`;
+}
+function promptSheet(s,i){
+ openSheet(`<h3>Prompts de vídeo IA</h3><p class="muted">Guion de planos del episodio ${i+1} para generarlo en tu herramienta de vídeo IA. Mantén la misma descripción de cada personaje en todos los episodios.</p>
+ <div class="chips" style="padding:4px 0 10px">${s.eps.map((_,k)=>`<button class="chip" data-prompts="${esc(s.id)}" data-pi="${k}" aria-pressed="${k===i}">Ep. ${k+1}</button>`).join('')}</div>
+ <pre class="prompt" id="ptxt">${esc(promptText(s,i))}</pre><button class="btn full" id="pcopy">Copiar prompts</button>`);
+ sheet.querySelector('#pcopy').onclick=async()=>{toast(await copy(promptText(s,i))?'Prompts copiados':'No se pudo copiar')};
+}
+function shopSheet(){
+ openSheet(`<h3>Recargar monedas</h3><p class="muted">Saldo: ${bal()} monedas. Un episodio cuesta ${EP_COST}.</p>
+ <div class="packs">${PACKS.map((p,i)=>`<button class="pack" data-pack="${i}"><span class="n">${p.n}</span>${p.b?`<span class="plus">+${p.b} de regalo</span>`:'<span class="plus">&nbsp;</span>'}<span class="tiny">${Math.floor((p.n+p.b)/EP_COST)} episodios</span><span class="eur">${eur(p.e)}</span></button>`).join('')}</div>
+ <button class="opt hot" data-vipsheet="1"><div><b>Pase VIP</b><span class="tiny">Todo el catálogo, sin anuncios</span></div><span class="price">desde ${eur(VIP.w.e)}</span></button>
+ <p class="demo">Modo demostración: las compras son simuladas y no se cobra nada.</p>`);
+}
+function vipSheet(){openSheet(`<h3 style="color:var(--gold);font-size:34px">Plan Premium</h3>${vipBody()}`)}
+function vipSheetOld(){
+ openSheet(`<h3>Pase VIP</h3><p class="muted">Desbloquea todas las series mientras dure. Cancelas cuando quieras desde Perfil, con un toque.</p>
+ ${Object.entries(VIP).map(([k,v])=>`<button class="opt ${k==='w'?'hot':''}" data-vip="${k}"><div><b>${v.n}</b><span class="tiny">${v.d} días · renovación automática</span></div><span class="price">${eur(v.e)}</span></button>`).join('')}
+ <p class="demo">Modo demostración: no se cobra nada.</p>`);
+}
+function paywall(s,i){
+ const n=left(s),cost=n*EP_COST,al=adsLeft(),ok=bal()>=EP_COST;const teaser=s.eps[i].l[0];
+ openSheet(`<h3>Episodio ${i+1}: ${esc(s.eps[i].t)}</h3><p class="muted" style="font-style:italic">«${esc(teaser[1])}»</p><p class="tiny">Tienes ${bal()} monedas. Te quedan ${n} episodios: ${cost} monedas (unos ${eur(cost/100)}), o la serie completa por ${eur(serPrice(s))}.</p>
+ <button class="opt" id="pwcoin" ${ok?'':'disabled'}><div><b>Desbloquear con monedas</b><span class="tiny">${ok?'Se descuentan al momento':'No tienes suficientes'}</span></div><span class="price">${COIN} ${EP_COST}</span></button>
+ ${ok?'':'<button class="opt" data-shop="1"><div><b>Recargar monedas</b><span class="tiny">Desde 0,99 €</span></div></button>'}
+ <button class="opt" id="pwad" ${al?'':'disabled'}><div><b>Ver un anuncio</b><span class="tiny">${al?`Gratis · quedan ${al} hoy`:'Has llegado al máximo de hoy'}</span></div><span class="price">Gratis</span></button>
+ <button class="opt hot" id="pwser"><div><b>Serie completa</b><span class="tiny">Los ${n} episodios, para siempre</span></div><span class="price">${eur(serPrice(s))}</span></button>
+ <button class="opt" data-vipsheet="1"><div><b>Pase VIP semanal</b><span class="tiny">Todo el catálogo 7 días</span></div><span class="price">${eur(VIP.w.e)}</span></button>
+ <p class="demo">Modo demostración: los pagos son simulados.</p>`);
+ sheet.querySelector('#pwcoin').onclick=()=>{if(spend(EP_COST)){unlock(s,i);log(`${s.t}, ep. ${i+1}: −${EP_COST} monedas`);closeSheet();play(s,i)}};
+ sheet.querySelector('#pwad').onclick=()=>adSim(()=>{unlock(s,i);log(`${s.t}, ep. ${i+1}: anuncio`);closeSheet();play(s,i)});
+ sheet.querySelector('#pwser').onclick=()=>{buySeries(s);closeSheet();play(s,i)};
+}
+function adSim(done){
+ S.ads.n++;save();let n=5;
+ openSheet(`<div class="ad"><div class="ring"><span id="adn">5</span></div><b>Anuncio de demostración</b><p class="tiny">Aquí se mostraría un anuncio recompensado (por ejemplo, de AdMob). La recompensa llega al terminar.</p></div>`);
+ const iv=setInterval(()=>{n--;const el=document.getElementById('adn');if(el)el.textContent=n;if(n<=0){clearInterval(iv);onClose=null;done();wallet()}},1000);
+ onClose=()=>clearInterval(iv);
+}
+function buySeries(s){const pr=serPrice(s);S.own[s.id]=true;log(`Serie completa: ${s.t} (${eur(pr)}, demo)`);save();wallet();toast('Serie desbloqueada para siempre')}
+
+/* ---------- Reproductor ---------- */
+const pl=document.getElementById('player');
+const P={s:null,i:0,k:0,on:false,snd:true,tok:0,tm:null,cd:null};
+let voices=[];const loadV=()=>{try{voices=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang))}catch(e){}};
+if('speechSynthesis'in window){loadV();speechSynthesis.onvoiceschanged=loadV}
+const dur=t=>Math.min(6500,Math.max(2300,t.length*62));
+function voiceFor(s,who){if(!voices.length)return null;const names=Object.keys(s.ch||{});const k=Math.max(0,names.indexOf(who));return voices[(k+1)%voices.length]}
+function pitchFor(who){if(!who)return .9;const k=[...who].reduce((a,c)=>a+c.charCodeAt(0),0);return .75+(k%7)*.1}
+function stopAll(){P.tok++;clearTimeout(P.tm);clearInterval(P.cd);try{speechSynthesis.cancel()}catch(e){}}
+function say(text,who,cb){
+ const tok=P.tok;const fin=()=>{if(tok!==P.tok)return;cb()};
+ if(!P.snd||!('speechSynthesis'in window)){P.tm=setTimeout(fin,dur(text));return}
+ try{const u=new SpeechSynthesisUtterance(text);u.lang='es-ES';const v=voiceFor(P.s,who);if(v)u.voice=v;u.pitch=pitchFor(who);u.rate=1.05;
+ let d=false;const t0=Date.now();const f=()=>{if(d)return;d=true;const el=Date.now()-t0;P.tm=setTimeout(fin,el<800?dur(text):350)};u.onend=f;u.onerror=f;setTimeout(f,dur(text)+5000);speechSynthesis.speak(u)}catch(e){P.tm=setTimeout(fin,dur(text))}
+}
+function play(s,i){
+ if(!s||i>=s.eps.length)return;
+ if(!can(s,i)){paywall(s,i);return}
+ stopAll();closeSheet();P.s=s;P.i=i;P.k=0;P.on=true;
+ S.prog[s.id]=Math.max(S.prog[s.id]||0,i);S.recent=[s.id,...S.recent.filter(x=>x!==s.id)].slice(0,12);save();
+ feedStop();pl.classList.remove('hide');drawP();
+ if(P.snd)ambient(s.mus||55);
+ const v=VID[s.id+':'+i];
+ if(v){stopAmb();const el=pl.querySelector('video');el.onended=endEp;el.play().catch(()=>{})}
+ else if(i>0)recap();else step();
+}
+function recap(){
+ const s=P.s,prev=s.eps[P.i-1].l.slice(-2);const st=pl.querySelector('.stage');const d=document.createElement('div');d.className='recap';
+ d.innerHTML=`<small>ANTERIORMENTE EN ${esc(s.t.toUpperCase())}</small>${prev.map(l=>`<p>${l[0]?`<b>${esc(l[0])}:</b> `:''}${esc(l[1])}</p>`).join('')}<span class="tiny">Toca para saltar</span>`;
+ st.appendChild(d);const tok=P.tok;let gone=false;
+ const goOn=()=>{if(gone||tok!==P.tok)return;gone=true;d.remove();step()};
+ d.onclick=goOn;P.tm=setTimeout(goOn,4200);
+}
+function drawP(){
+ const s=P.s,e=s.eps[P.i],v=VID[s.id+':'+P.i];
+ pl.innerHTML=`<div class="pbar"><button class="ib" id="pclose" aria-label="Cerrar">${I.back}</button><div class="t"><b>${esc(s.t)}</b><span class="tiny">Ep. ${P.i+1}/${s.eps.length} · ${esc(e.t)}</span></div><span class="tag ai">IA</span><button class="ib" id="psnd" aria-label="Sonido">${P.snd?I.snd:I.mute}</button></div>
+ <div class="stage">${v?`<video src="${v}" playsinline controls></video>`:`${cover(s,true).replace('<svg','<svg class="bgart"')}<div class="veil"></div><div class="scene">${esc(e.s||s.t)}</div><div class="who" id="who"></div><div id="bub"></div><button class="tap" id="ptap" aria-label="Pausa o reanudar"></button>`}</div>
+ <div>${v?'':`<div class="segs">${(e.l||[]).map((_,k)=>`<i class="${k<P.k?'on':''}"></i>`).join('')}</div>`}
+ <div class="pctl"><button class="ib" id="pprev" aria-label="Episodio anterior" ${P.i?'':'disabled'}>${I.prev}</button><button class="ib" id="plist" aria-label="Lista de episodios">${I.list}</button>
+ ${v?'':`<button class="play" id="ppp" aria-label="Reproducir o pausar">${P.on?I.pause:I.play}</button>`}
+ <button class="ib ${S.likes.includes(s.id)?'liked':''}" id="plike" aria-label="Guardar">${I.heart}</button><button class="ib" id="pnext" aria-label="Siguiente episodio">${I.next}</button></div></div>`;
+ pl.querySelector('#pclose').onclick=closeP;
+ pl.querySelector('#psnd').onclick=()=>{P.snd=!P.snd;pl.querySelector('#psnd').innerHTML=P.snd?I.snd:I.mute;if(!P.snd){try{speechSynthesis.cancel()}catch(e){}stopAmb()}else if(P.on)ambient(s.mus||55)};
+ pl.querySelector('#pprev').onclick=()=>P.i&&play(s,P.i-1);
+ pl.querySelector('#pnext').onclick=()=>{stopAll();if(P.i+1<s.eps.length)play(s,P.i+1);else endEp()};
+ pl.querySelector('#plist').onclick=()=>{pause();epsSheet(s)};
+ pl.querySelector('#plike').onclick=()=>{like(s.id);pl.querySelector('#plike').classList.toggle('liked',S.likes.includes(s.id));toast(S.likes.includes(s.id)?'Guardada en Mi lista':'Quitada de Mi lista')};
+ const pp=pl.querySelector('#ppp');if(pp)pp.onclick=toggle;
+ const tp=pl.querySelector('#ptap');if(tp)tp.onclick=toggle;
+}
+function line(){
+ const s=P.s,e=s.eps[P.i],[who,txt]=e.l[P.k];const last=P.k===e.l.length-1;
+ const w=document.getElementById('who'),b=document.getElementById('bub');if(!w||!b)return;
+ const c=who?col(s,who):'#fff';
+ w.style.setProperty('--glow',c);
+ w.innerHTML=who?`${bust(c,who[0])}<b>${esc(who)}</b>`:'';
+ w.style.opacity=who?1:0;
+ b.innerHTML=`<div class="sub ${who?'':'nar'}">${who?`<small style="color:${c}">${esc(who.toUpperCase())}</small>`:''}<span>${esc(txt)}</span></div>`;
+ pl.querySelectorAll('.segs i').forEach((x,k)=>x.classList.toggle('on',k<=P.k));
+ const st=pl.querySelector('.stage');st.classList.toggle('climax',last);if(last&&P.snd)hit();
+}
+function step(){
+ const e=P.s.eps[P.i];if(!e.l||P.k>=e.l.length){endEp();return}
+ line();const [who,txt]=e.l[P.k];
+ say(txt,who,()=>{P.k++;step()});
+}
+function pause(){if(!P.on)return;P.on=false;stopAll();stopAmb();const pp=pl.querySelector('#ppp');if(pp)pp.innerHTML=I.play}
+function toggle(){if(P.on){pause()}else{P.on=true;const pp=pl.querySelector('#ppp');if(pp)pp.innerHTML=I.pause;if(P.snd)ambient(P.s.mus||55);const r=pl.querySelector('.recap');if(r)r.remove();if(P.k>=P.s.eps[P.i].l.length)P.k=0;step()}}
+function endEp(){
+ stopAll();P.on=false;const s=P.s,n=P.i+1;
+ (S.seen[s.id]=S.seen[s.id]||[]).includes(P.i)||S.seen[s.id].push(P.i);
+ if(n>=s.eps.length){
+  S.prog[s.id]=s.eps.length-1;S.tasks.fin=S.tasks.fin||{};let bonus='';
+  if(!S.tasks.fin[s.id]){S.tasks.fin[s.id]=1;addBonus(50);log(`Temporada terminada: ${s.t} +50`);bonus='<p class="muted">+50 monedas por terminar la temporada</p>'}save();wallet();stopAmb();
+  const sug=TOP.map(byId).filter(x=>x&&x.id!==s.id&&!S.prog[x.id])[0];
+  addEnd(`<h3>Fin de la temporada</h3><p class="muted">Has terminado «${esc(s.t)}». La temporada 2 llegará pronto.</p>${bonus}${sug?`<p class="tiny">Te va a gustar</p><button class="btn" id="endsug">${I.play}${esc(sug.t)}</button>`:''}<button class="btn sec" id="endx">Cerrar</button>`);
+  const es=pl.querySelector('#endsug');if(es)es.onclick=()=>play(sug,0);
+  pl.querySelector('#endx').onclick=closeP;return}
+ S.prog[s.id]=Math.max(S.prog[s.id]||0,n);save();
+ const free=can(s,n);let c=5;const tz=s.eps[n].l[0];
+ addEnd(`<p class="tiny">PRÓXIMO EPISODIO</p><h3>Ep. ${n+1}: ${esc(s.eps[n].t)}</h3><p class="teaser">«${esc(tz[1])}»</p>${free?`<p class="muted">Empieza en <b id="cd">${c}</b> s</p><button class="btn" id="endgo">${I.play} Ver ahora</button>`:`<p class="muted">${I.lock} A partir de aquí la serie es de pago.</p><button class="btn" id="endgo">Desbloquear y seguir</button>`}<button class="btn sec" id="endx">Cerrar</button>`);
+ pl.querySelector('#endgo').onclick=()=>{clearInterval(P.cd);play(s,n)};
+ pl.querySelector('#endx').onclick=()=>{clearInterval(P.cd);closeP()};
+ if(free)P.cd=setInterval(()=>{c--;const el=document.getElementById('cd');if(el)el.textContent=c;if(c<=0){clearInterval(P.cd);play(s,n)}},1000);
+}
+function addEnd(h){const st=pl.querySelector('.stage');st.classList.remove('climax');const d=document.createElement('div');d.className='endc';d.innerHTML=h;st.appendChild(d)}
+function closeP(){stopAll();stopAmb();P.on=false;pl.classList.add('hide');pl.innerHTML='';render()}
+function like(id){const k=S.likes.indexOf(id);if(k<0)S.likes.push(id);else S.likes.splice(k,1);save()}
+
+const GIFT='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="20" width="34" height="22" rx="4" fill="#ffc53d"/><rect x="5" y="14" width="38" height="9" rx="3" fill="#ffd970"/><rect x="21" y="14" width="6" height="28" fill="#ff3d6e"/><path d="M24 14c-4-8-13-8-11-2 1 3 11 2 11 2zm0 0c4-8 13-8 11-2-1 3-11 2-11 2z" fill="#ff3d6e"/></svg>';
+function giftTick(){const g=document.getElementById('giftt');if(!g)return;const m=nextMile();if(!m){g.textContent='Hecho hoy';return}const left=m[0]-wt().s;g.textContent=left<=0?'¡Recoger!':`${Math.floor(left/60)} min ${String(left%60).padStart(2,'0')}s`;document.getElementById('gift').classList.toggle('ready',left<=0)}
+setInterval(()=>{const watching=(P.on&&!pl.classList.contains('hide'))||(tab==='shorts'&&F.el&&document.visibilityState==='visible'&&pl.classList.contains('hide'));if(!watching)return;const w=wt();w.s++;if(w.s%10===0)save();giftTick()},1000);
+function claimMile(t){const w=wt();const m=MILES.find(x=>x[0]===t);if(!m||w.s<t||w.cl.includes(t))return;w.cl.push(t);addBonus(m[1]);log(`${t/60} min viendo dramas: +${m[1]}`);save();wallet();toast(`+${m[1]} monedas de bono`)}
+let popped=false;
+function launchPopups(){if(popped)return;popped=true;
+ if(S.ck.last!==today()){const y=new Date();y.setDate(y.getDate()-1);const st=S.ck.last===dstr(y)?S.ck.streak:0;const idx=st%7;
+  openSheet(`<div class="pop"><h3>Reclama tu bono diario y desbloquea episodios</h3><div class="ckg">${CHECK.map((v,i)=>`<div class="ckd ${i<idx?'done':''} ${i===idx?'next':''} ${i===6?'wide':''}"><small>Día ${i+1}</small>${COIN}<b>+${v}</b></div>`).join('')}</div><button class="btn gold full" id="checkin">Recoger +${CHECK[idx]}</button></div>`,()=>{if(!S.tasks.notif&&!S.askedN)setTimeout(notifPop,300)});return}
+ if(!S.tasks.notif&&!S.askedN)notifPop()}
+function notifPop(){S.askedN=1;save();openSheet(`<div class="pop"><h3>Historias elegidas para ti</h3><p class="muted">Activa los avisos y te diremos cuándo sale el siguiente episodio de tus series. Te regalamos 20 monedas.</p><div class="two"><button class="btn sec" data-close="1">Más tarde</button><button class="btn gold" id="notif">Activar</button></div></div>`)}
+/* ---------- Eventos ---------- */
+document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
+document.getElementById('wallet').onclick=shopSheet;
+async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){return false}}
+function deep(s,i){return location.href.split('#')[0]+'#ver-'+s.id+'-'+(i+1)}
+const playerOpen=()=>!pl.classList.contains('hide');
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('button,[data-play]');if(!t)return;const d=t.dataset;
+ if(d.play){e.stopPropagation();play(byId(d.play),+d.ep)}
+ else if(d.cat){cat=d.cat;render()}
+ else if(d.lsub){lsub=d.lsub;render()}
+ else if(d.rsub){rsub=d.rsub;render()}
+ else if(d.vippage){vipSheet()}
+ else if(d.close){closeSheet()}
+ else if(d.t2){go(d.t2)}
+ else if(d.mile){claimMile(+d.mile);render()}
+ else if(d.gift){const m=nextMile();if(m&&wt().s>=m[0]){claimMile(m[0]);giftTick()}else toast(m?'Sigue viendo para ganar el premio':'Ya has ganado todos los premios de hoy')}
+ else if(d.hidecont){S.hideCont=d.hidecont;save();render()}
+ else if(d.nav){if(d.nav==='std')edit=null;tab=d.nav;for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-current',false);render()}
+ else if(d.prompts){promptSheet(byId(d.prompts),+d.pi)}
+ else if(d.eps){epsSheet(byId(d.eps))}
+ else if(d.like){like(d.like);if(!wrap.classList.contains('hide')&&d.like){t.innerHTML=I.heart+(S.likes.includes(d.like)?'Guardada':'Guardar')}if(!playerOpen())render()}
+ else if(d.share){const s=byId(d.share);const ok=await copy(deep(s,s.free));toast(ok?'Enlace copiado: abre la serie en el primer episodio de pago':'No se pudo copiar el enlace')}
+ else if(d.goep!==undefined){play(byId(d.sid),+d.goep)}
+ else if(d.buyser){buySeries(byId(d.buyser));closeSheet();if(playerOpen())drawP();else render()}
+ else if(d.shop){shopSheet()}
+ else if(d.pack!==undefined){const p=PACKS[+d.pack];S.coins+=p.n;if(p.b)addBonus(p.b);log(`Compra ${p.n}${p.b?'+'+p.b:''} monedas (${eur(p.e)}, demo)`);save();wallet();closeSheet();toast(`+${p.n+p.b} monedas`);if(!playerOpen())render()}
+ else if(d.vipsheet){vipSheet()}
+ else if(d.vip){const v=VIP[d.vip];S.vip={plan:d.vip,until:Date.now()+v.d*864e5,auto:true};log(`${v.n} (${eur(v.e)}, demo)`);save();closeSheet();toast('Pase VIP activado');if(!playerOpen())render();else wallet()}
+ else if(d.g){genre=d.g;render()}
+ else if(d.edit){edit=d.edit;render()}
+ else if(d.delep!==undefined){const s=S.custom.find(x=>x.id===edit);s.eps.splice(+d.delep,1);save();render()}
+ else if(t.id==='checkin'){const y=new Date();y.setDate(y.getDate()-1);const st=S.ck.last===dstr(y)?S.ck.streak:0;const v=CHECK[st%7];addBonus(v);S.ck={last:today(),streak:st+1,v};log(`Registro día ${st+1}: +${v}`);save();toast(`+${v} monedas de bono`);if(!wrap.classList.contains('hide'))closeSheet();render()}
+ else if(t.id==='ckdbl'){adSim(()=>{const v=S.ck.v||0;addBonus(v);S.ck.dbl=1;log(`Registro duplicado: +${v}`);save();closeSheet();toast(`+${v} monedas de bono`);render()})}
+ else if(t.id==='histb'){openSheet(`<h3>Movimientos</h3>${S.hist.length?S.hist.map(x=>`<div class="kv"><span>${esc(x.x)}</span><span class="tiny">${fdate(x.t)}</span></div>`).join(''):'<p class="muted">Aún no hay movimientos.</p>'}`)}
+ else if(t.id==='helpb'){openSheet(`<h3>Ayuda</h3><p class="muted">Los primeros episodios de cada serie son gratis. Después puedes desbloquear con monedas, viendo un anuncio, comprando la serie completa o con el Plan Premium. La suscripción se cancela con un toque en Perfil y mantienes el acceso hasta la fecha pagada.</p>`)}
+ else if(t.id==='adtask'){adSim(()=>{addBonus(AD_REWARD);log(`Anuncio: +${AD_REWARD}`);closeSheet();toast(`+${AD_REWARD} monedas`);render()})}
+ else if(t.id==='notif'){S.tasks.notif=1;addBonus(20);log('Avisos activados: +20');toast('+20 monedas de bono');if(!wrap.classList.contains('hide'))closeSheet();render()}
+ else if(t.id==='invite'){const ok=await copy(location.href.split('#')[0]+'#invitado');S.tasks.inv=1;addBonus(40);log('Invitación: +40');toast(ok?'Enlace copiado · +40 monedas':'+40 monedas');render()}
+ else if(t.id==='shop'){shopSheet()}
+ else if(t.id==='vipbtn'){vipSheet()}
+ else if(t.id==='cancel'){S.vip.auto=false;log('Suscripción cancelada');save();toast(`Cancelada. Sigues con acceso hasta el ${fdate(S.vip.until)}`);render()}
+ else if(t.id==='reset'){if(t.dataset.sure){const c=S.custom;S=def();S.custom=c;save();toast('Demo reiniciada');render()}else{t.dataset.sure=1;t.textContent='Pulsa otra vez para confirmar';t.style.background='var(--acc)'}}
+ else if(t.id==='stdback'){edit=null;render()}
+ else if(t.id==='delser'){if(t.dataset.sure){S.custom=S.custom.filter(s=>s.id!==edit);edit=null;save();render()}else{t.dataset.sure=1;t.textContent='Pulsa otra vez para eliminar'}}
+ else if(t.id==='exp'){const ok=await copy(JSON.stringify(S.custom));toast(ok?'Series copiadas':'No se pudo copiar')}
+ else if(t.id==='impb'){try{const a=JSON.parse(document.getElementById('imp').value);if(!Array.isArray(a))throw 0;let n=0;for(const s of a){if(s&&typeof s.t==='string'&&Array.isArray(s.eps)){S.custom.push({id:'u'+Date.now().toString(36)+n,t:s.t.slice(0,60),g:String(s.g||'Drama'),hook:String(s.hook||''),free:+s.free||0,c:Array.isArray(s.c)?s.c.slice(0,2).map(x=>/^#[0-9a-f]{6}$/i.test(x)?x:'#ff3d6e'):['#ff3d6e','#1b0f2a'],ch:{},eps:s.eps.filter(x=>x&&Array.isArray(x.l)).map(x=>({t:String(x.t||'Episodio'),s:String(x.s||''),l:x.l.map(l=>[String(l[0]||''),String(l[1]||'')])}))});n++}}save();toast(`${n} series importadas`);render()}catch(err){toast('Ese texto no es una copia válida')}}
+});
+view.addEventListener('input',e=>{if(e.target.id==='q'){query=e.target.value;const p=e.target.selectionStart;render();const q=document.getElementById('q');q.focus();q.setSelectionRange(p,p)}});
+view.addEventListener('change',e=>{if(e.target.id==='freeN'){const s=S.custom.find(x=>x.id===edit);s.free=Math.max(0,+e.target.value||0);save();toast('Guardado')}});
+function parse(txt){let sc='';const l=[];for(const raw of txt.split('\n')){const x=raw.trim();if(!x)continue;if(x[0]==='#'){sc=x.slice(1).trim();continue}const m=x.match(/^([^:]{1,24}):\s*(.+)$/);l.push(m?[m[1].trim(),m[2].trim()]:['',x])}return{s:sc,l}}
+view.addEventListener('submit',e=>{
+ e.preventDefault();const f=new FormData(e.target);
+ if(e.target.id==='serform'){const c1=f.get('c1'),c2=f.get('c2');const s={id:'u'+Date.now().toString(36),t:f.get('t').trim(),hook:f.get('h').trim(),g:f.get('g'),free:+f.get('f')||0,c:[/^#[0-9a-f]{6}$/i.test(c1)?c1:'#ff3d6e',/^#[0-9a-f]{6}$/i.test(c2)?c2:'#1b0f2a'],ch:{},eps:[]};S.custom.push(s);save();edit=s.id;toast('Serie creada: añade el episodio 1');render()}
+ if(e.target.id==='epform'){const s=S.custom.find(x=>x.id===edit);const p=parse(f.get('g')||'');const file=f.get('v');const has=file&&file.size;
+  if(!p.l.length&&!has){toast('Escribe un guion o sube un vídeo');return}
+  if(!p.l.length)p.l=[['','(Episodio en vídeo)']];
+  s.eps.push({t:f.get('t').trim(),s:p.s,l:p.l});if(has)VID[s.id+':'+(s.eps.length-1)]=URL.createObjectURL(file);save();toast('Episodio añadido');render()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!wrap.classList.contains('hide'))closeSheet();else if(playerOpen())closeP()}if(playerOpen()&&wrap.classList.contains('hide')&&e.key===' '&&e.target===document.body){e.preventDefault();toggle()}});
+
+/* Enlace profundo desde TikTok: #ver-<serie>-<episodio> */
+function fromHash(){const m=location.hash.match(/^#ver-([a-z0-9]+)-(\d+)$/i);if(!m)return;const s=byId(m[1]);if(!s)return;const i=Math.max(0,Math.min(s.eps.length,+m[2])-1);S.prog[s.id]=Math.max(S.prog[s.id]||0,i);save();go('home');epsSheet(s)}
+go('shorts');fromHash();if(!location.hash)setTimeout(launchPopups,1200);addEventListener('hashchange',fromHash);
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http')){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
